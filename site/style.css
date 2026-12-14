@@ -31,10 +31,10 @@ nav {
   background: rgba(33,22,56,.88); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--line);
 }
-nav .wrap { display: flex; align-items: center; height: 100%; gap: 28px; }
-nav .brand { font-weight: 600; font-size: 19px; letter-spacing: -.01em; color: var(--text); display: flex; align-items: center; gap: 9px; }
+nav .wrap { display: flex; align-items: center; height: 100%; gap: 18px; }
+nav .brand { flex: 0 0 auto; white-space: nowrap; font-weight: 600; font-size: 18px; letter-spacing: -.01em; color: var(--text); display: flex; align-items: center; gap: 9px; }
 nav .brand:hover { text-decoration: none; }
-nav .links { display: flex; gap: 24px; margin-left: auto; font-size: 14px; }
+nav .links { display: flex; flex-wrap: nowrap; gap: clamp(12px, 1.4vw, 18px); margin-left: auto; font-size: 13px; white-space: nowrap; }
 nav .links a { color: var(--muted); }
 nav .links a:hover { color: var(--text); text-decoration: none; }
 .stars { margin-left: .45em; font-variant-numeric: tabular-nums; opacity: .75; }
@@ -42,9 +42,9 @@ nav .links a:hover { color: var(--text); text-decoration: none; }
 nav .gh { display: none; align-items: center; font-size: 14px; color: var(--muted); }
 nav .gh:hover { color: var(--text); text-decoration: none; }
 nav .gh .stars { opacity: 1; }
-nav .lang { font-size: 14px; color: var(--muted); }
+nav .lang { flex: 0 0 auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
 nav .lang:hover { color: var(--text); text-decoration: none; }
-nav .cta { font-size: 14px; padding: 6px 14px; border-radius: 980px; background: linear-gradient(110deg,var(--accent),var(--accent-2)); color: #211638; font-weight: 700; }
+nav .cta { flex: 0 0 auto; white-space: nowrap; font-size: 13px; padding: 6px 12px; border-radius: 980px; background: linear-gradient(110deg,var(--accent),var(--accent-2)); color: #211638; font-weight: 700; }
 nav .cta:hover { text-decoration: none; filter: brightness(1.08); }
 
 /* hero */
