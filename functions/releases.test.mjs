@@ -2,25 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { onRequestGet } from './releases/[[path]].js';
 
-test('serves a versioned CastBay Launcher APK for its matching release', async () => {
-  const keys = [];
+test('redirects a versioned CastBay Launcher APK to its matching GitHub release', async () => {
   const context = {
     params: { path: 'v1.1.0/castbay-launcher-1.1.0.apk' },
     request: new Request('https://launcher.castbay.app/releases/v1.1.0/castbay-launcher-1.1.0.apk'),
-    env: {
-      TV_STORAGE: {
-        async get(key) {
-          keys.push(key);
-          return { body: new Uint8Array([1, 2, 3]), size: 3, httpEtag: '"test"' };
-        },
-      },
-    },
   };
 
   const response = await onRequestGet(context);
-  assert.equal(response.status, 200);
-  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [1, 2, 3]);
-  assert.deepEqual(keys, ['releases/v1.1.0/castbay-launcher-1.1.0.apk']);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'),
+    'https://github.com/weenas/castbay-launcher/releases/download/v1.1.0/castbay-launcher-1.1.0.apk');
 });
 
 test('does not serve a versioned APK under a different release version', async () => {

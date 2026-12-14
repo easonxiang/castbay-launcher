@@ -1,8 +1,8 @@
 (() => {
   const lang = document.body.dataset.language === 'en' ? 'en' : 'zh';
   const copy = lang === 'en'
-    ? { loading: 'Loading release notes…', failed: 'Release notes could not be loaded.', empty: 'No releases yet', retry: 'Try again', latest: 'LATEST', releases: n => `${n} releases`, version: v => `Version ${v}`, date: 'Published', index: 'Version index', standard: 'APK', sha: 'SHA-256', previous: 'Previous', next: 'Next', page: (n, total) => `Page ${n} of ${total}` }
-    : { loading: '正在加载版本记录…', failed: '暂时无法加载版本记录。', empty: '暂无发布记录', retry: '重试', latest: '最新版本', releases: n => `${n} 个版本`, version: v => `版本 ${v}`, date: '发布时间', index: '版本索引', standard: 'APK', sha: 'SHA-256 校验值', previous: '上一页', next: '下一页', page: (n, total) => `第 ${n} / ${total} 页` };
+    ? { loading: 'Loading release notes…', failed: 'Release notes could not be loaded.', empty: 'No releases yet', retry: 'Try again', latest: 'LATEST', releases: n => `${n} releases`, version: v => v, date: 'Published', index: 'Version index', standard: 'APK', sha: 'SHA-256', previous: 'Previous', next: 'Next', page: (n, total) => `Page ${n} of ${total}` }
+    : { loading: '正在加载版本记录…', failed: '暂时无法加载版本记录。', empty: '暂无发布记录', retry: '重试', latest: '最新版本', releases: n => `${n} 个版本`, version: v => v, date: '发布时间', index: '版本索引', standard: 'APK', sha: 'SHA-256 校验值', previous: '上一页', next: '下一页', page: (n, total) => `第 ${n} / ${total} 页` };
   const list = document.getElementById('release-list');
   const count = document.getElementById('release-count');
   const indexList = document.getElementById('version-index-list');
@@ -48,16 +48,13 @@
     const tag = `v${String(release.v || '').replace(/^v/i, '')}`;
     const downloads = document.createElement('div');
     downloads.className = 'release-downloads';
-    const url = `/releases/${encodeURIComponent(tag)}/castbay-launcher-${encodeURIComponent(tag.replace(/^v/, ''))}.apk`;
+    const asset = `castbay-launcher-${tag.replace(/^v/, '')}.apk`;
+    const url = `https://github.com/weenas/castbay-launcher/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(asset)}`;
     const download = document.createElement('a');
     download.href = url;
     download.textContent = copy.standard;
     download.setAttribute('download', '');
-    const checksum = document.createElement('a');
-    checksum.href = `${url}.sha256`;
-    checksum.textContent = copy.sha;
-    checksum.setAttribute('aria-label', `${copy.sha}: ${copy.standard}`);
-    downloads.append(download, checksum);
+    downloads.append(download);
     return downloads;
   }
 
@@ -133,6 +130,12 @@
       notes.className = 'release-notes';
       const preferred = lang === 'zh' ? 'zh' : 'en';
       const fallback = preferred === 'zh' ? 'en' : 'zh';
+      const intro = release[`${preferred}_intro`] || release[`${fallback}_intro`];
+      if (intro) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = intro;
+        notes.append(paragraph);
+      }
       const chosen = makeNotes(release[preferred], preferred) || makeNotes(release[fallback], fallback);
       if (chosen) notes.append(chosen);
       article.append(heading, notes, makeDownloads(release));

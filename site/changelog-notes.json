@@ -2,15 +2,24 @@
   "releases": [
     {
       "v": "1.1.0",
+      "code": 20,
+      "zh_intro": "映湾桌面首个开源版本。",
       "zh": [
-        "以投屏设备和电视信号源为中心整理首页体验。",
-        "改进遥控器焦点导航、关于页面和内置法律文本。",
-        "统一 CastBay Launcher 品牌、安装包名称和更新入口。"
+        "界面优化：关于页与设置细节打磨，焦点与排版更顺手",
+        "首次启动直接进入桌面，匿名统计与崩溃报告默认关闭，可在设置中开启",
+        "用户协议、隐私政策、开源许可均可在 APP 内查看",
+        "匿名统计开关与其他设置统一",
+        "上报通道切换，开启后立即上报",
+        "清理上游残留，更新检查与安装脚本指向新地址"
       ],
+      "en_intro": "First open-source release of CastBay Launcher.",
       "en": [
-        "Center the home screen experience on casting devices and TV inputs.",
-        "Improve remote focus navigation, the About page, and in-app legal documents.",
-        "Unify CastBay Launcher branding, APK names, and update entry points."
+        "UI polish: About page and settings refinements, smoother focus and layout",
+        "First launch goes straight to the desktop; anonymous statistics and crash reports are off by default and can be enabled in Settings",
+        "Terms, Privacy Policy and open-source licences are viewable in-app",
+        "Unified statistics toggle with other settings",
+        "New reporting endpoint with immediate report on opt-in",
+        "Upstream cleanup; update checks and install script point to the new home"
       ]
     }
   ]

@@ -74,10 +74,6 @@ def main():
         apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") in {"castbay-tv.apk", f"castbay-launcher-{version}.apk"}]
     if latest and not apk_assets:
         raise SystemExit(f"Release {latest.get('tag_name')} has no castbay-tv.apk asset")
-    # Zero means there is no published release yet; Pages Functions use the same sentinel.
-    version = latest["tag_name"] if latest else "0"
-    (download_dir / "version.txt").write_text(version, encoding="utf-8")
-
     # The public changelog is curated separately. Never publish GitHub release bodies here:
     # they can contain operational details that do not belong on the product site.
     curated_path = SITE / "changelog-notes.json"
@@ -89,6 +85,16 @@ def main():
         for release in releases
         if release.get("tag_name")
     }
+    latest_version = latest["tag_name"].lstrip("v") if latest else None
+    latest_note = next((release for release in curated_data.get("releases", [])
+                        if release.get("v") == latest_version), None)
+    version_code = latest_note.get("code") if latest_note else None
+    if latest and (not isinstance(version_code, int) or version_code <= 0):
+        raise SystemExit(f"Release {latest_version} has no valid curated Android version code")
+    version = str(version_code) if isinstance(version_code, int) and version_code > 0 else "0"
+    # Zero means no published release has matching curated version-code metadata.
+    (download_dir / "version.txt").write_text(version, encoding="utf-8")
+
     notes_data = {
         "releases": [
             release for release in curated_data.get("releases", [])
