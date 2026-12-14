@@ -372,9 +372,6 @@
     <string name="privacy_setting_off">Off</string>
     <string name="privacy_user_agreement">User Agreement</string>
     <string name="privacy_policy">Privacy Policy</string>
-    <string name="privacy_open_link">Open</string>
-    <string name="privacy_contact">Contact</string>
-    <string name="privacy_contact_email">hello@castbay.app</string>
     <string name="ss_sleep">Standby</string>
     <string name="ss_sleep_hint">No screensaver: when the time comes, the TV goes to standby, as with its power button. Many TVs then wake only with the power button.</string>
     <string name="cc_update_to">Update to %1$s</string>

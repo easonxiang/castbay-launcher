@@ -1,0 +1,63 @@
+{
+  "updated": "2026-12-14",
+  "locales": {
+    "en": {
+      "terms": {
+        "title": "User Agreement",
+        "sections": [
+          {"heading": "About this agreement", "paragraphs": ["This User Agreement governs your use of CastBay Launcher (the “App”), provided by Chengdu Yingwan Technology Co., Ltd. (“Yingwan”, “we”, or “us”). By using the App, you agree to this agreement. If you do not agree, do not use the App."]},
+          {"heading": "The App", "paragraphs": ["CastBay Launcher is a TV home screen built around casting. The App is provided free of charge for personal use. Casting requires compatible devices and a working local network; availability and quality depend on those devices and network conditions. Features may change, be suspended, or be discontinued."]},
+          {"heading": "Your responsibilities", "paragraphs": ["Use the App lawfully and as intended. Do not use it to infringe another person’s rights, distribute unlawful content, disrupt services or devices, or gain unauthorized access to systems or networks."]},
+          {"heading": "Open-source software", "paragraphs": ["The App includes open-source software. Each component is governed by its own license, whose full text is available in the App under About → Open Source Licenses. Nothing in this agreement limits rights granted by those licenses."]},
+          {"heading": "Intellectual property", "paragraphs": ["Except for open-source components and your own content, the App and its branding belong to Yingwan or its licensors. This agreement does not transfer ownership of the App or its branding to you."]},
+          {"heading": "Diagnostics you choose to send", "paragraphs": ["Anonymous statistics and crash reports are off by default. You may enable or disable them in Settings. A diagnostic log is sent only after you separately confirm its upload. Content you choose to send remains yours; you allow Yingwan to use it to provide support and improve the App."]},
+          {"heading": "Disclaimer and liability", "paragraphs": ["The App is provided “as is” and “as available”, without warranties to the maximum extent permitted by law. We do not guarantee uninterrupted operation or compatibility with every TV or device. To the maximum extent permitted by law, Yingwan is not liable for indirect or consequential loss arising from use of the App. Nothing in this agreement limits liability that cannot legally be limited."]},
+          {"heading": "Changes and governing law", "paragraphs": ["We may update this agreement by publishing a revised version. This agreement is governed by the laws of the People’s Republic of China. Disputes will be submitted to the people’s court at the domicile of Chengdu Yingwan Technology Co., Ltd., subject to applicable law."]},
+          {"heading": "Contact", "paragraphs": ["Chengdu Yingwan Technology Co., Ltd.", "Email: hello@castbay.app"]}
+        ]
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "sections": [
+          {"heading": "Who we are", "paragraphs": ["CastBay Launcher is a TV home screen built around casting. This policy explains how Chengdu Yingwan Technology Co., Ltd. (“Yingwan”, “we”, or “us”) handles information in the App."]},
+          {"heading": "Your choice", "paragraphs": ["Anonymous statistics and crash reports are off by default. There is no first-launch consent prompt. You can turn collection on or off under Control Center → Personalize → About. Existing installations that already enabled collection keep that choice after upgrading."]},
+          {"heading": "Anonymous statistics", "paragraphs": ["When enabled, the App sends a report on first use, after an app version change, and at most once per local calendar day when Home returns to the foreground. The report contains a random installation ID, app version, Android version and API level, TV manufacturer and model, coarse screen class, language and region, local report date, and report reason. The ID is random and is not derived from an account or hardware identifier."]},
+          {"heading": "Crash reports", "paragraphs": ["When enabled, the App saves the latest crash report on the device and attempts to send it the next time the App starts. It contains the app version, Android API level, exception class names, and stack frames. It excludes exception messages, screen contents, accounts, photos, Wi-Fi names, local IP addresses, serial numbers, Android IDs, and advertising IDs. Crashes that happen while reporting is off are not collected. Turning sharing off deletes the pending report."]},
+          {"heading": "Network and storage", "paragraphs": ["Reports are sent over HTTPS to cast.weenas.com. The App does not include an account or a hardware-derived identifier in these reports. The statistics service stores installation attributes and activity records for compatibility and version trends. Crash reports are stored in private support storage so the developer can investigate failures. To limit upload frequency, the log endpoint stores a one-way hash of the request IP combined with the UTC day; the report database does not store the raw IP. Cloudflare processes network requests to deliver the service and may process request metadata under its platform terms.", "No automatic deletion schedule is currently configured for received statistics or crash reports; they may remain in service storage until manually deleted.", "Turning collection off stops future reports, removes the locally stored installation ID, and deletes any pending crash report. It does not automatically erase records already received by the service."]},
+          {"heading": "Other app data", "paragraphs": ["Home screen layout, preferences, downloaded wallpapers, and diagnostic logs stay on the TV unless you separately choose to upload a diagnostic report from About. That manual report has a separate confirmation step."]},
+          {"heading": "Changes", "paragraphs": ["We will update this policy when the collection or use of report data changes."]},
+          {"heading": "Contact", "paragraphs": ["Chengdu Yingwan Technology Co., Ltd.", "Email: hello@castbay.app"]}
+        ]
+      }
+    },
+    "zh": {
+      "terms": {
+        "title": "用户协议",
+        "sections": [
+          {"heading": "关于本协议", "paragraphs": ["本用户协议适用于成都映湾科技有限公司（以下简称「映湾科技」或「我们」）提供的映湾桌面（以下简称「本应用」）。使用本应用即表示你同意本协议；如不同意，请停止使用。"]},
+          {"heading": "本应用", "paragraphs": ["映湾桌面是一款以投屏为中心的电视桌面。本应用免费供个人使用。投屏需要兼容设备和可用的局域网，功能可用性与效果取决于设备和网络状况。我们可能调整、暂停或停止部分功能。"]},
+          {"heading": "你的责任", "paragraphs": ["请依法并按预期用途使用本应用。不得利用本应用侵犯他人权利、传播违法内容、干扰服务或设备，或未经授权访问系统与网络。"]},
+          {"heading": "开源软件", "paragraphs": ["本应用包含开源软件，各组件分别受其对应许可约束。你可以在本应用「关于 → 开源许可」中查看完整文本。本协议不限制这些许可授予你的权利。"]},
+          {"heading": "知识产权", "paragraphs": ["除开源组件和你自己的内容外，本应用及其品牌归映湾科技或其许可方所有。本协议不向你转让本应用或其品牌的所有权。"]},
+          {"heading": "你主动发送的诊断信息", "paragraphs": ["匿名统计和崩溃报告默认关闭，你可以在设置中开启或关闭。只有在你单独确认后，诊断日志才会上传。你主动发送的内容仍归你所有；你允许映湾科技将其用于提供支持和改进本应用。"]},
+          {"heading": "免责声明与责任", "paragraphs": ["在法律允许的最大范围内，本应用按「现状」和「可用」状态提供，不附带明示或默示保证。我们不保证本应用持续运行或兼容所有电视与设备。在法律允许的最大范围内，映湾科技不对因使用本应用产生的间接或后果性损失承担责任。本协议不排除法律规定不得排除的责任。"]},
+          {"heading": "协议变更与适用法律", "paragraphs": ["我们可能通过发布修订版本更新本协议。本协议适用中华人民共和国法律。因本协议产生的争议，依照适用法律提交至成都映湾科技有限公司住所地有管辖权的人民法院。"]},
+          {"heading": "联系我们", "paragraphs": ["成都映湾科技有限公司", "邮箱：hello@castbay.app"]}
+        ]
+      },
+      "privacy": {
+        "title": "隐私政策",
+        "sections": [
+          {"heading": "我们是谁", "paragraphs": ["映湾桌面是一款以投屏为中心的电视桌面。本政策说明成都映湾科技有限公司（以下简称「映湾科技」或「我们」）如何处理你在本应用中的信息。"]},
+          {"heading": "你的选择", "paragraphs": ["匿名统计和崩溃报告默认关闭，首次启动不会显示同意提示。你可以在「控制中心 → 个性化 → 关于」开启或关闭。已开启收集的老用户升级后会保留原有选择。"]},
+          {"heading": "匿名统计", "paragraphs": ["启用后，应用会在首次使用、应用版本变化后，以及每个本地自然日最多一次（桌面回到前台时）发送报告。报告包含随机生成的安装 ID、应用版本、Android 版本和 API 等级、电视厂商和型号、粗略屏幕等级、语言和地区、本地报告日期及报告原因。该 ID 不基于账号或硬件标识符生成。"]},
+          {"heading": "崩溃报告", "paragraphs": ["启用后，应用会在本机保存最近一次崩溃报告，并尝试在下次启动时发送。报告包含应用版本、Android API 等级、异常类型和调用栈；不包含异常消息、屏幕内容、账号、照片、Wi-Fi 名称、本地 IP 地址、序列号、Android ID 或广告 ID。关闭分享期间发生的崩溃不会被收集；关闭分享会删除待发送报告。"]},
+          {"heading": "网络与存储", "paragraphs": ["报告通过 HTTPS 发送到 cast.weenas.com。应用不会在报告中包含账号或基于硬件生成的标识符。统计服务会保存安装属性和活跃记录，用于兼容性与版本趋势分析。崩溃报告保存在私有支持存储中，供开发者排查故障。为限制上传频率，日志接口会保存「请求 IP 与 UTC 日期」组合值的单向哈希；报告数据库不保存原始 IP。Cloudflare 为服务传输网络请求，并可能依据其平台条款处理请求元数据。", "目前服务端尚未配置统计数据和崩溃报告的自动删除周期；手动删除前数据可能持续保留。", "关闭收集会停止后续报告、删除本机保存的安装 ID 和待发送崩溃报告，但不会自动删除服务端已经收到的数据。"]},
+          {"heading": "应用中的其他数据", "paragraphs": ["桌面布局、偏好设置、下载的壁纸和诊断日志保存在电视本机。除非你在「关于」中另外确认上传诊断报告，否则这些数据不会发送。手动上传诊断报告有单独的确认步骤。"]},
+          {"heading": "政策变更", "paragraphs": ["当报告数据的收集或使用方式发生变化时，我们会更新本政策。"]},
+          {"heading": "联系我们", "paragraphs": ["成都映湾科技有限公司", "邮箱：hello@castbay.app"]}
+        ]
+      }
+    }
+  }
+}

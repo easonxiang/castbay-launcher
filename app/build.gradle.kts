@@ -17,6 +17,7 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDir("../features/apple-remote/android/src/main/java")
+            assets.srcDir("../legal")
         }
     }
 

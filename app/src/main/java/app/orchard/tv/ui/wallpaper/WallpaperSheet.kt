@@ -1,9 +1,6 @@
 package app.orchard.tv.ui.wallpaper
 
 import android.os.Build
-import android.content.Intent
-import android.content.Context
-import android.net.Uri
 import android.view.KeyEvent as NativeKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -170,18 +167,18 @@ fun WallpaperSheet(
     val hiddenAppsFocus = remember { FocusRequester() }
     var phoneUrl by remember { mutableStateOf<String?>(null) }
     var qr by remember { mutableStateOf<ImageBitmap?>(null) }
-    // The open source licenses, shown in place of the settings when opened from About.
-    var showLicenses by remember { mutableStateOf(false) }
-    // Focus returns to the licenses row when coming back from the licenses view, not to the
-    // wallpaper row, which is where the settings grab focus on first composition.
-    val licensesFocus = remember { FocusRequester() }
-    var restoreLicensesFocus by remember { mutableStateOf(false) }
+    // Legal documents replace the settings pane and return focus to the button that opened them.
+    var legalPage by remember { mutableStateOf<LegalPage?>(null) }
+    var restoreLegalFocus by remember { mutableStateOf<LegalPage?>(null) }
+    val agreementFocus = remember { FocusRequester() }
+    val privacyFocus = remember { FocusRequester() }
     var selectedSection by remember { mutableStateOf(SettingsSection.Wallpaper) }
     var sidebarHasFocus by remember { mutableStateOf(false) }
     var initialSidebarFocusPending by remember { mutableStateOf(true) }
     val sectionFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val sectionFirstFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val sectionLastFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
+    val licensesFocus = sectionLastFocusers.getValue(SettingsSection.About)
     var pendingSectionEdge by remember { mutableStateOf<SectionEdge?>(null) }
     var boundaryKeyInFlight by remember { mutableStateOf<Key?>(null) }
     val wallpaperOptionsFocus = remember { FocusRequester() }
@@ -223,9 +220,9 @@ fun WallpaperSheet(
     }
 
     BackHandler(enabled = visible) {
-        if (showLicenses) {
-            restoreLicensesFocus = true
-            showLicenses = false
+        if (legalPage != null) {
+            restoreLegalFocus = legalPage
+            legalPage = null
         } else if (sidebarHasFocus) {
             onDismiss()
         } else {
@@ -235,13 +232,23 @@ fun WallpaperSheet(
             }
         }
     }
-    // When the licenses view closes, put focus back on its row instead of the sidebar's
-    // initial-focus target. The settings are composed fresh when the view closes.
-    LaunchedEffect(showLicenses) {
-        if (showLicenses || !restoreLicensesFocus) return@LaunchedEffect
-        withFrameNanos { }
-        runCatching { licensesFocus.requestFocus() }
-        restoreLicensesFocus = false
+    // Restore focus to the legal button that opened the full-screen document.
+    LaunchedEffect(legalPage) {
+        val destination = restoreLegalFocus ?: return@LaunchedEffect
+        if (legalPage != null) return@LaunchedEffect
+        repeat(2) { withFrameNanos { } }
+        val requester = when (destination) {
+            LegalPage.Agreement -> agreementFocus
+            LegalPage.Privacy -> privacyFocus
+            LegalPage.Licenses -> licensesFocus
+        }
+        val moved = runCatching { requester.requestFocus() }.getOrDefault(false)
+        if (!moved) {
+            runCatching { sectionFocusers.getValue(SettingsSection.About).requestFocus() }
+            withFrameNanos { }
+            runCatching { requester.requestFocus() }
+        }
+        restoreLegalFocus = null
     }
 
     // The phone page listens all along (PhoneServer.listen); the address is read again each time,
@@ -266,8 +273,8 @@ fun WallpaperSheet(
     }
     // Focus the selected sidebar section only after the sheet has entered. This keeps the
     // settings controls from stealing initial focus before the two-level Back path is ready.
-    LaunchedEffect(visible, focusTarget, settled, showLicenses, restoreLicensesFocus) {
-        if (!visible || !settled || showLicenses || restoreLicensesFocus) return@LaunchedEffect
+    LaunchedEffect(visible, focusTarget, settled, legalPage, restoreLegalFocus) {
+        if (!visible || !settled || legalPage != null || restoreLegalFocus != null) return@LaunchedEffect
         withFrameNanos { }
         if (focusTarget == WallpaperFocus.HiddenApps) {
             runCatching { hiddenAppsFocus.requestFocus() }
@@ -278,9 +285,9 @@ fun WallpaperSheet(
             }
         }
     }
-    LaunchedEffect(selectedSection, pendingSectionEdge, settled, showLicenses) {
+    LaunchedEffect(selectedSection, pendingSectionEdge, settled, legalPage) {
         val edge = pendingSectionEdge ?: return@LaunchedEffect
-        if (!visible || !settled || showLicenses) return@LaunchedEffect
+        if (!visible || !settled || legalPage != null) return@LaunchedEffect
         // The destination section is composed after selectedSection changes. Give lazy children
         // (notably the wallpaper row and phone card) time to attach their focus targets.
         repeat(2) { withFrameNanos { } }
@@ -341,8 +348,16 @@ fun WallpaperSheet(
             val scroll = rememberScrollState()
             val scope = rememberCoroutineScope()
             LaunchedEffect(selectedSection) { scroll.scrollTo(0) }
-            if (showLicenses) {
-                LicensesContent(Modifier.weight(1f).fillMaxHeight(), onBack = { restoreLicensesFocus = true; showLicenses = false })
+            if (legalPage != null) {
+                when (legalPage) {
+                    LegalPage.Licenses -> LicensesContent(Modifier.weight(1f).fillMaxHeight(), onBack = { restoreLegalFocus = legalPage; legalPage = null })
+                    LegalPage.Agreement, LegalPage.Privacy -> LegalDocumentContent(
+                        Modifier.weight(1f).fillMaxHeight(),
+                        document = remember(legalPage, context) { LegalDocuments.load(context, legalPage!!) },
+                        onBack = { restoreLegalFocus = legalPage; legalPage = null },
+                    )
+                    else -> Unit
+                }
             } else {
                 SettingsSidebar(
                     selected = selectedSection,
@@ -593,35 +608,24 @@ fun WallpaperSheet(
                             ) { }
                             val telemetryContext = LocalContext.current.applicationContext
                             val collectionEnabled = remember { mutableStateOf(Telemetry.isEnabled(telemetryContext)) }
-                            SettingRow(R.string.privacy_setting_title, stringResource(R.string.privacy_setting_summary), note) {
-                                ActionChip(
-                                    stringResource(if (collectionEnabled.value) R.string.privacy_setting_on else R.string.privacy_setting_off),
-                                    Glyph.ChevronRight,
-                                    onClick = {
-                                        collectionEnabled.value = !collectionEnabled.value
-                                        Telemetry.setEnabled(telemetryContext, collectionEnabled.value)
-                                        if (collectionEnabled.value) scope.launch(Dispatchers.IO) {
+                            Choices(
+                                label = R.string.privacy_setting_title,
+                                hint = stringResource(R.string.privacy_setting_summary),
+                                note = note,
+                                options = listOf(true to R.string.privacy_setting_on, false to R.string.privacy_setting_off),
+                                current = collectionEnabled.value,
+                                leftTarget = sectionFocus,
+                                choose = { enabled ->
+                                    if (enabled != collectionEnabled.value) {
+                                        collectionEnabled.value = enabled
+                                        Telemetry.setEnabled(telemetryContext, enabled)
+                                        if (enabled) scope.launch(Dispatchers.IO) {
                                             Telemetry.reportAfterConsent(telemetryContext)
                                             Telemetry.uploadPendingCrash(telemetryContext)
                                         }
-                                    }, leftTarget = sectionFocus,
-                                )
-                            }
-                            SettingRow(R.string.privacy_user_agreement, null, note) {
-                                ActionChip(stringResource(R.string.privacy_open_link), Glyph.ChevronRight, onClick = {
-                                    openLegalLink(context, "https://weenas.com/terms/")
-                                }, leftTarget = sectionFocus)
-                            }
-                            SettingRow(R.string.privacy_policy, null, note) {
-                                ActionChip(stringResource(R.string.privacy_open_link), Glyph.ChevronRight, onClick = {
-                                    openLegalLink(context, "https://launcher.castbay.app/privacy/")
-                                }, leftTarget = sectionFocus)
-                            }
-                            SettingRow(R.string.privacy_contact, null, note) {
-                                ActionChip(stringResource(R.string.privacy_contact_email), Glyph.ChevronRight, onClick = {
-                                    openLegalLink(context, "mailto:hello@castbay.app")
-                                }, leftTarget = sectionFocus)
-                            }
+                                    }
+                                },
+                            )
                             var confirmUpload by remember { mutableStateOf(false) }
                             var uploading by remember { mutableStateOf(false) }
                             var uploadedId by remember { mutableStateOf<String?>(null) }
@@ -666,17 +670,6 @@ fun WallpaperSheet(
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
                                 )
                             }
-                            SettingRow(R.string.cc_licenses, stringResource(R.string.cc_licenses_hint), note) {
-                                Box(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
-                                    ActionChip(
-                                        stringResource(R.string.cc_licenses_open), Glyph.ChevronRight,
-                                        onClick = { showLicenses = true }, focusRequester = lastFocus, leftTarget = sectionFocus,
-                                        blockDown = true,
-                                        onFocused = { markBoundary(setOf(SectionEdge.Last)) },
-                                        onBoundaryKey = { event -> handleSectionBoundaryKey(event, setOf(SectionEdge.Last)) },
-                                    )
-                                }
-                            }
                             val (dot, label) = when (homeStatus) {
                                 HomeStatus.Default -> Palette.Green to R.string.cc_home_default
                                 HomeStatus.Guarded -> Palette.Green to R.string.cc_home_guarded
@@ -686,6 +679,32 @@ fun WallpaperSheet(
                             Row(Modifier.fillMaxWidth().height(58.dp).padding(start = 18.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                                 BasicText(stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
                                 Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+                            }
+                            Box(Modifier.padding(start = 18.dp).fillMaxWidth().height(1.dp).background(Palette.Hairline))
+                            Box(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Chip(
+                                        stringResource(R.string.privacy_user_agreement), on = false,
+                                        rowStart = true, leftTarget = sectionFocus, focusRequester = agreementFocus,
+                                        onClick = { legalPage = LegalPage.Agreement },
+                                    )
+                                    Chip(
+                                        stringResource(R.string.privacy_policy), on = false,
+                                        focusRequester = privacyFocus,
+                                        onClick = { legalPage = LegalPage.Privacy },
+                                    )
+                                    Chip(
+                                        stringResource(R.string.cc_licenses), on = false,
+                                        rowEnd = true, focusRequester = licensesFocus, blockDown = true,
+                                        onFocused = { markBoundary(setOf(SectionEdge.Last)) },
+                                        onBoundaryKey = { event -> handleSectionBoundaryKey(event, setOf(SectionEdge.Last)) },
+                                        onClick = { legalPage = LegalPage.Licenses },
+                                    )
+                                }
                             }
                         }
                     }
@@ -785,6 +804,80 @@ private fun LicensesContent(modifier: Modifier, onBack: () -> Unit) {
                     BasicText(entry.text, style = Type.Caption)
                 }
                 Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+/** A bilingual legal document bundled with the app and rendered as selectable TV text. */
+@Composable
+private fun LegalDocumentContent(modifier: Modifier, document: LegalDocument, onBack: () -> Unit) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { first.requestFocus() }
+    }
+    val scroll = remember(document.title) { androidx.compose.foundation.ScrollState(0) }
+    val scope = rememberCoroutineScope()
+    var focused by remember { mutableStateOf(false) }
+    val step = with(LocalDensity.current) { 64.dp.toPx() }
+    val scrollable = scroll.maxValue > 0
+    val glow by animateFloatAsState(if (focused) 1f else 0f, tween(140, easing = Motion.EaseOut), label = "legal-focus")
+    Column(modifier) {
+        Pressable(onClick = onBack, focusRequester = first, focusedScale = 1.06f) { state ->
+            Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlyphIcon(Glyph.ChevronLeft, if (state.focused) Palette.OnFocus else Palette.Label, 18.dp)
+                BasicText(document.title, style = Type.Body.copy(color = if (state.focused) Palette.OnFocus else Palette.Label))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = glow }.smoothBackground(Palette.Fill, 12.dp))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .onFocusChanged { focused = it.isFocused }
+                    .onKeyEvent { event ->
+                        val down = when (event.nativeKeyEvent.keyCode) {
+                            NativeKeyEvent.KEYCODE_DPAD_DOWN -> true
+                            NativeKeyEvent.KEYCODE_DPAD_UP -> false
+                            else -> return@onKeyEvent false
+                        }
+                        if (if (down) scroll.value >= scroll.maxValue else scroll.value <= 0) return@onKeyEvent false
+                        if (event.type == KeyEventType.KeyDown) {
+                            Sounds.step()
+                            scope.launch { scroll.animateScrollBy(if (down) step else -step, spring(dampingRatio = 1f, stiffness = 500f)) }
+                        }
+                        true
+                    }
+                    .focusProperties { canFocus = scrollable }
+                    .focusable()
+                    .drawWithContent {
+                        drawContent()
+                        if (scroll.maxValue <= 0) return@drawWithContent
+                        val track = size.height - 16.dp.toPx()
+                        val thumb = (track * size.height / (size.height + scroll.maxValue)).coerceAtLeast(12.dp.toPx())
+                        val top = 8.dp.toPx() + (track - thumb) * scroll.value / scroll.maxValue
+                        drawRoundRect(
+                            if (focused) Palette.SecondaryLabel else Palette.TertiaryLabel,
+                            topLeft = Offset(size.width - 6.dp.toPx(), top),
+                            size = Size(2.5.dp.toPx(), thumb),
+                            cornerRadius = CornerRadius(1.25.dp.toPx()),
+                        )
+                    }
+                    .verticalScroll(scroll)
+                    .padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+            ) {
+                document.sections.forEach { section ->
+                    Spacer(Modifier.height(16.dp))
+                    BasicText(section.heading, style = Type.Callout.copy(color = Palette.Label))
+                    Spacer(Modifier.height(6.dp))
+                    section.paragraphs.forEach { paragraph ->
+                        BasicText(paragraph, style = Type.Caption)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                }
             }
         }
     }
@@ -1144,12 +1237,6 @@ private fun SettingRow(
     ) {
         BasicText(labelText ?: stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
         control()
-    }
-}
-
-private fun openLegalLink(context: Context, url: String) {
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 
