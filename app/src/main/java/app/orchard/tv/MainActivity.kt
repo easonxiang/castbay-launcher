@@ -352,22 +352,6 @@ class MainActivity : ComponentActivity() {
         } else {
             setContent(content = home)
         }
-        if (!getSharedPreferences("tv_telemetry", MODE_PRIVATE).contains("collection_enabled")) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.privacy_consent_title)
-                .setMessage(R.string.privacy_consent_message)
-                .setPositiveButton(R.string.privacy_consent_enable) { _, _ ->
-                    Telemetry.setEnabled(this, true)
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        Telemetry.reportAfterConsent(this@MainActivity)
-                        Telemetry.uploadPendingCrash(this@MainActivity)
-                    }
-                }
-                .setNegativeButton(R.string.privacy_consent_disable) { _, _ -> Telemetry.setEnabled(this, false) }
-                .setCancelable(false)
-                .show()
-        }
-
         ContextCompat.registerReceiver(
             this, screenOnReceiver,
             IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) },

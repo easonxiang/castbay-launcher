@@ -29,6 +29,6 @@ The service records installation attributes, event types, and active days for co
 
 ## Consent and legacy URLs
 
-Collection is off by default. The first launch presents a consent notice before collection can be enabled, and the setting can be changed later. Declining or disabling collection stops telemetry; disabling also clears the local installation identifier and pending report data.
+Collection is off by default and there is no first-launch consent prompt. Users can enable or disable anonymous statistics and crash reports in Settings → Personalize → About. While collection is off, the app does not collect telemetry or crash reports, generate an installation identifier, or send reports. Enabling collection in Settings immediately attempts one telemetry report, even if a same-day marker was retained. Existing installations that already opted in keep their saved choice after upgrading. Disabling collection stops future reports and clears the local installation identifier, report markers, and pending crash report.
 
 Older app builds use the launcher's `/api/v1/telemetry` and `/api/v1/logs` URLs. Those routes temporarily forward POST requests to the new service so existing installs can continue to report. They accept no other methods and contain no database or report-storage logic. The compatibility routes can be removed after a compatible app release has been broadly adopted and legacy traffic has drained.

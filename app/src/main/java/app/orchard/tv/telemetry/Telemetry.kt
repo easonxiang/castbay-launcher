@@ -93,6 +93,7 @@ object Telemetry {
     /** Keep one message-free crash stack locally until an opted-in upload succeeds. */
     fun captureCrash(context: Context, error: Throwable) {
         val app = context.applicationContext
+        if (!isEnabled(app)) return
         val frames = buildString {
             append("CastBay Launcher crash report\n")
             append("Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n")

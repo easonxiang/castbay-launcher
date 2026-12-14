@@ -1,6 +1,9 @@
 package app.orchard.tv.ui.wallpaper
 
 import android.os.Build
+import android.content.Intent
+import android.content.Context
+import android.net.Uri
 import android.view.KeyEvent as NativeKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -604,6 +607,21 @@ fun WallpaperSheet(
                                     }, leftTarget = sectionFocus,
                                 )
                             }
+                            SettingRow(R.string.privacy_user_agreement, null, note) {
+                                ActionChip(stringResource(R.string.privacy_open_link), Glyph.ChevronRight, onClick = {
+                                    openLegalLink(context, "https://weenas.com/terms/")
+                                }, leftTarget = sectionFocus)
+                            }
+                            SettingRow(R.string.privacy_policy, null, note) {
+                                ActionChip(stringResource(R.string.privacy_open_link), Glyph.ChevronRight, onClick = {
+                                    openLegalLink(context, "https://launcher.castbay.app/privacy/")
+                                }, leftTarget = sectionFocus)
+                            }
+                            SettingRow(R.string.privacy_contact, null, note) {
+                                ActionChip(stringResource(R.string.privacy_contact_email), Glyph.ChevronRight, onClick = {
+                                    openLegalLink(context, "mailto:hello@castbay.app")
+                                }, leftTarget = sectionFocus)
+                            }
                             var confirmUpload by remember { mutableStateOf(false) }
                             var uploading by remember { mutableStateOf(false) }
                             var uploadedId by remember { mutableStateOf<String?>(null) }
@@ -1126,6 +1144,12 @@ private fun SettingRow(
     ) {
         BasicText(labelText ?: stringResource(label), style = Type.Body, modifier = Modifier.weight(1f), maxLines = 1)
         control()
+    }
+}
+
+private fun openLegalLink(context: Context, url: String) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 
