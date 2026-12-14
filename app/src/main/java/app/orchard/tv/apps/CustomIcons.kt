@@ -26,7 +26,7 @@ object CustomIcons {
 
     /**
      * Told of every change on the main thread, even while Home's Compose window is stopped (an
-     * upload from the phone, PR #997). A plain callback: this file is shared with Lite, which has
+     * upload from the phone, PR #997). A plain callback.
      * no coroutines.
      */
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()

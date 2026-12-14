@@ -5,7 +5,7 @@
 #   KEEP_ADB=1 TV=<tv-ip> tools/install.sh    # also switch ADB back on whenever the TV turns it off
 #   TV=<tv-ip> tools/install.sh repair        # Home went back to the TV's launcher: restart Home Guard
 #
-# The APK comes from the latest GitHub release (weenas/castbay-launcher; castbay-tv.apk): needs adb, curl
+# The APK comes from the latest GitHub release (weenas/castbay-launcher; versioned CastBay asset): needs adb, curl
 # and unzip to check the download.
 #   BUILD=1        build it from this checkout instead (JDK 17 + Android SDK)
 #   APK_FILE=<apk> install this file instead
@@ -30,6 +30,7 @@ cd "$(dirname "$0")/.."
 
 : "${TV:?set TV to the TV IP address, e.g. TV=<tv-ip> $0}"
 REPO=weenas/castbay-launcher
+SITE=https://launcher.castbay.app
 command -v adb >/dev/null || { echo "adb not found. macOS: brew install android-platform-tools; Linux: install android-tools / adb." >&2; exit 1; }
 MODE="${1:-standard}"
 case "$MODE" in standard|repair) ;; *) echo "mode must be standard or repair" >&2; exit 1 ;; esac
@@ -165,15 +166,15 @@ grant() {
 # A subshell keeps this temporary-file trap separate from the ADB disconnect trap.
 download_apk() (
   local flavor=$1 asset out partial url
+  command -v unzip >/dev/null || { echo "unzip is required to check downloaded APKs. Install unzip and run again." >&2; return 1; }
   case "$flavor" in
-    standard) asset=castbay-tv.apk ;;
+    standard) asset=castbay-launcher.apk ;;
     *) echo "unknown APK flavor: $flavor" >&2; return 1 ;;
   esac
   out="${TMPDIR:-/tmp}/$asset"
-  command -v unzip >/dev/null || { echo "unzip is required to check downloaded APKs. Install unzip and run again." >&2; return 1; }
   partial=$(mktemp "${TMPDIR:-/tmp}/${asset}.XXXXXX") || return 1
   trap 'rm -f "$partial"' EXIT
-  for url in "https://github.com/$REPO/releases/latest/download/$asset"; do
+  for url in "$SITE/download/$asset" "https://github.com/$REPO/releases/latest/download/$asset" "https://github.com/$REPO/releases/latest/download/castbay-tv.apk"; do
     echo "Downloading $url" >&2
     if curl -fL --progress-bar --connect-timeout 10 -o "$partial" "$url"; then
       if unzip -tq "$partial" </dev/null >/dev/null 2>&1; then
@@ -253,9 +254,9 @@ install_apk() {
   local apk=$1 tmp out
   if [ "${SDK:-0}" -ge 28 ] 2>/dev/null && command -v unzip >/dev/null; then
     tmp=$(mktemp -d)
-    if unzip -p "$apk" "assets/aerial-dm/$([ "$SDK" -ge 31 ] && echo 31 || echo 28).dm" >"$tmp/aerial.dm" 2>/dev/null && [ -s "$tmp/aerial.dm" ]; then
-      cp "$apk" "$tmp/aerial.apk"
-      if out=$(adb install-multiple -r "$tmp/aerial.apk" "$tmp/aerial.dm" 2>&1) && printf '%s\n' "$out" | grep -q Success; then
+    if unzip -p "$apk" "assets/aerial-dm/$([ "$SDK" -ge 31 ] && echo 31 || echo 28).dm" >"$tmp/castbay-launcher.dm" 2>/dev/null && [ -s "$tmp/castbay-launcher.dm" ]; then
+      cp "$apk" "$tmp/castbay-launcher.apk"
+      if out=$(adb install-multiple -r "$tmp/castbay-launcher.apk" "$tmp/castbay-launcher.dm" 2>&1) && printf '%s\n' "$out" | grep -q Success; then
         rm -rf "$tmp"
         printf '%s\n' "$out"
         return 0

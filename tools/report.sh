@@ -5,7 +5,7 @@
 #   TV=<tv-ip> tools/report.sh
 #   curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<tv-ip> bash
 #
-# Writes aerial-report-<model>.md in the current folder and prints it (on macOS also copies it).
+# Writes castbay-report-<model>.md in the current folder and prints it (on macOS also copies it).
 # Reads only: nothing on the TV is changed, except that Aerial is started if it was not running,
 # for its own part of the report. Nothing personal is collected: no accounts, serial numbers,
 # Wi-Fi names, addresses or app lists; addresses in log lines are masked. Read the file before
@@ -42,7 +42,7 @@ mask() {
 }
 
 MODEL=$(sh_ getprop ro.product.model)
-OUT="aerial-report-$(printf '%s' "${MODEL:-tv}" | tr -c 'A-Za-z0-9._-' '_').md"
+OUT="castbay-report-$(printf '%s' "${MODEL:-tv}" | tr -c 'A-Za-z0-9._-' '_').md"
 HOME_INTENT=(-a android.intent.action.MAIN -c android.intent.category.HOME)
 
 # From here a command the TV lacks or a grep that finds nothing is part of the report, not the end

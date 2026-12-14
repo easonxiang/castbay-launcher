@@ -834,7 +834,7 @@ object SystemProbe {
         if (runCatching { pm.getActivityInfo(FOXCONN_SOURCES, 0) }.getOrNull()?.exported == true &&
             runCatching { context.startActivity(sharp) }.isSuccess
         ) return true
-        // Skyworth 42X5 (8S40, Android 4.4.4, Aerial Lite's issue #1419): the framework turns the
+        // Skyworth 42X5 (8S40, Android 4.4.4, legacy Android 4.x compatibility report #1419): the framework turns the
         // remote's input key into a "com.android.sky.SendHotKey" broadcast that ccosservice's exported
         // HotKeyReceiver answers with the input panel. The key goes in an int extra "specialKey"
         // (the reporter read it from the firmware's PhoneWindowManager; sent so with am broadcast,
@@ -848,7 +848,7 @@ object SystemProbe {
                     .putExtra("specialKey", android.view.KeyEvent.KEYCODE_TV_INPUT)
                 if (runCatching { context.sendBroadcast(key) }.isSuccess) return true
             }
-        // Baofeng TV (Android 4.4, Aerial Lite's issue #1225): the remote's source key is the
+        // Baofeng TV (Android 4.4, legacy Android 4.x compatibility report #1225): the remote's source key is the
         // broadcast "baofengtv.action.SOURCE_SWITCH", which the system app BFTVSourceSwitch's
         // exported TVEventReceiver answers with its source overlay (read from the APK the reporter
         // sent). Only where that receiver is there and exported; not seen on a full-app Baofeng yet.
@@ -864,8 +864,8 @@ object SystemProbe {
         if (runCatching { pm.getActivityInfo(bftvRow, 0) }.getOrNull()?.exported == true &&
             runCatching { context.startActivity(Intent(Intent.ACTION_MAIN).setComponent(bftvRow).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
         ) return true
-        // Older Coocaa with none of the above (Skyworth 8S61, MStar, Android 4.4.2, Aerial Lite's
-        // issue #1272): the system answers the remote's input key by starting its launcher's
+        // Older Coocaa with none of the above (Skyworth 8S61, MStar, Android 4.4.2, legacy Android 4.x compatibility report
+        // #1272): the system answers the remote's input key by starting its launcher's
         // HomeService with the key, which shows the input page. The extra is read from the
         // reporter's logcat and the dex, not tried from an app; last, so no other TV is touched.
         val coocaaHome = ComponentName("com.tianci.movieplatform", "com.coocaa.homepage.vast.service.HomeService")

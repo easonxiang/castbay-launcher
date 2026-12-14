@@ -1,7 +1,8 @@
 import { serveApk } from '../_lib/r2-download.js';
 export async function onRequestGet(context) {
-  const aliases={'castbay-tv.apk':'castbay-tv.apk','aerial-standard.apk':'castbay-tv.apk'};
-  const name=aliases[context.params.file];
+  const requested=context.params.file;
+  const name=requested === 'castbay-tv.apk' || requested === 'castbay-launcher.apk' ? requested :
+    /^castbay-launcher-\d+(?:\.\d+)+\.apk$/.test(requested) ? requested : null;
   if(!name && !["version.txt", "notes.json"].includes(context.params.file)) return context.next();
   const latest=await context.env.TV_STORAGE.get('releases/latest.json');
   if(!latest) {

@@ -91,9 +91,9 @@ Then do "Check".
 
 Run these in PowerShell, with the adb from step 1. Everything inside `adb shell "..."` runs on the TV, so it's the same on every computer.
 
-1. Download `castbay-tv.apk` from [GitHub Releases](https://github.com/weenas/castbay-launcher/releases) and save it in the current folder.
+1. Open [GitHub Releases](https://github.com/weenas/castbay-launcher/releases), download the latest `castbay-launcher.apk`, and save it in the current folder.
 
-2. Install it: `adb install -r castbay-tv.apk`. Go on when it prints `Success`. If it fails:
+2. Install it: `adb install -r castbay-launcher.apk`. Go on when it prints `Success`. If it fails:
    - With **`INSTALL_FAILED_VERIFICATION_FAILURE`**, or `install apk has be disabled from pm` (TCL on Android 5.1): this is a TCL, which refuses every adb install. Follow "TCL" below, then continue from item 3.
    - With **`INSTALL_FAILED_USER_RESTRICTED`** (Skyworth and others): see the Skyworth entry under "Common cases", then install again.
    - With **`INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES`** or `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the CastBay Launcher on the TV was signed with someone else's key and cannot be updated in place. Ask the owner first: uninstalling it (`adb uninstall com.weenas.tv`) drops its settings, wallpapers and photos. Some firmwares (TCL, Android 5.1) exit 0 on a failed install, so go by the `Success` line only.
@@ -273,4 +273,4 @@ Then:
 - **Can it remove the boot ad?** No. The firmware plays it before CastBay Launcher starts.
 - **How do I update later?** When Control Center shows an update, choose Download and Install and confirm in the system installer. On TVs that do not let apps install apps, install the APK from [GitHub Releases](https://github.com/weenas/castbay-launcher/releases) again; every setting is kept.
 - **Installed, but something is off (Home, standby, boot, inputs, brightness)**: follow https://launcher.castbay.app/adapt.md to adapt CastBay Launcher to this TV: self-test, fix what can be fixed on the TV, write up the rest.
-- **Something is wrong on the TV and the user wants to report it**: on macOS / Linux run `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`. It only reads, and writes `aerial-report-<model>.md`; read it. Without a computer: scan the QR code in Personalize and use 反馈问题 (Report a problem) at the bottom of the phone page to copy the diagnostics.
+- **Something is wrong on the TV and the user wants to report it**: on macOS / Linux run `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`. It only reads, and writes `castbay-report-<model>.md`; read it. Without a computer: scan the QR code in Personalize and use 反馈问题 (Report a problem) at the bottom of the phone page to copy the diagnostics.

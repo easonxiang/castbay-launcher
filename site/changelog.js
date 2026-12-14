@@ -48,7 +48,7 @@
     const tag = `v${String(release.v || '').replace(/^v/i, '')}`;
     const downloads = document.createElement('div');
     downloads.className = 'release-downloads';
-    const url = `/releases/${encodeURIComponent(tag)}/castbay-tv.apk`;
+    const url = `/releases/${encodeURIComponent(tag)}/castbay-launcher-${encodeURIComponent(tag.replace(/^v/, ''))}.apk`;
     const download = document.createElement('a');
     download.href = url;
     download.textContent = copy.standard;

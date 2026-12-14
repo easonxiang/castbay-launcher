@@ -89,7 +89,7 @@ object MitvPanel {
 
     private val probing = java.util.concurrent.atomic.AtomicBoolean(false)
 
-    /** A set-top box (ro.build.characteristics stb or mbx). Here, not in SystemProbe: Lite shares this file. */
+    /** A set-top box (ro.build.characteristics stb or mbx). Kept here beside the panel probe. */
     private fun isBox(): Boolean = runCatching {
         Class.forName("android.os.SystemProperties").getMethod("get", String::class.java)
             .invoke(null, "ro.build.characteristics") as String

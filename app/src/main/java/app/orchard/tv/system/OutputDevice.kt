@@ -8,8 +8,7 @@ import android.os.BatteryManager
 import android.os.Build
 
 /**
- * What kind of thing Aerial is running on, for Control Center's volume and brightness rows. Shared
- * with Lite (copied into its package at build time), so plain Android only.
+ * What kind of thing CastBay Launcher is running on, for Control Center's volume and brightness rows.
  *
  * A set-top box or a streaming stick plugged into a TV has no panel of its own, so a brightness
  * slider moves nothing and the TV's own picture settings are not on this device either; and where

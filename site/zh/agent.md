@@ -91,9 +91,9 @@ curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=<IP> bash
 
 在 PowerShell 里运行（`adb` 是第 1 步准备好的）。下面的 `adb shell "..."` 在电视上执行，Windows 和 macOS 写法一样。
 
-1. 从[GitHub Releases](https://github.com/weenas/castbay-launcher/releases)下载 `castbay-tv.apk`，保存到当前文件夹。
+1. 打开 [GitHub Releases](https://github.com/weenas/castbay-launcher/releases)，下载最新的 `castbay-launcher.apk`，保存到当前文件夹。
 
-2. 安装：`adb install -r castbay-tv.apk`，输出 `Success` 继续。失败时：
+2. 安装：`adb install -r castbay-launcher.apk`，输出 `Success` 继续。失败时：
    - 输出里有 **`INSTALL_FAILED_VERIFICATION_FAILURE`**，或者 `install apk has be disabled from pm`（TCL 安卓 5.1）：这是 TCL，它拒绝一切 adb 安装。按下面「TCL 安装」处理，装好后从第 3 条继续。
    - 输出里有 **`INSTALL_FAILED_USER_RESTRICTED`**（创维等）：见「常见情况」里的创维一条，处理后再装。
    - 输出里有 **`INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES`** 或 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`：电视上的 映湾桌面 是别人用另一把钥匙签的，不能覆盖。先问户主：卸载（`adb uninstall com.weenas.tv`）会丢掉它的设置、壁纸和照片，同意后再装。有的固件（TCL 安卓 5.1）失败时 `adb` 照样返回 0，只看输出里有没有 `Success`。
@@ -273,4 +273,4 @@ Android 6、7 没有 `cmd` 时，`disallow_listener` 那条改为：`settings ge
 - **开机广告能去掉吗？** 不能。开机广告是固件在 映湾桌面 启动之前播的。
 - **以后怎么升级？** 控制中心出现更新提示时点「下载并安装」，在系统安装界面确认即可。电视不让 App 安装应用时，从[GitHub Releases](https://github.com/weenas/castbay-launcher/releases)重新安装 APK，设置都会保留。
 - **装好了但有地方不对（主页键、待机、开机、信号源、亮度）**：按 https://launcher.castbay.app/zh/adapt.md 给这台电视做适配：自检、当场改能改的、整理成报告。
-- **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `aerial-report-<机型>.md`；读一遍。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。
+- **电视上有问题，想反馈给作者**：macOS / Linux 运行 `curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash`，它只读不改，生成 `castbay-report-<机型>.md`；读一遍。没有电脑时，用手机扫个性化里的二维码，在手机页底部「反馈问题」复制诊断信息。

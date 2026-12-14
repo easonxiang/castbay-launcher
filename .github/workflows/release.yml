@@ -59,9 +59,24 @@ jobs:
       - name: Build and test app
         run: ./gradlew assembleDomesticRelease testDomesticReleaseUnitTest assemblePlayRelease testPlayReleaseUnitTest -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
 
-      - name: Stage launcher APK
+      - name: Stage launcher APK assets
+        id: stage
         run: |
-          cp app/build/outputs/apk/domestic/release/app-domestic-release.apk castbay-tv.apk
+          apk=app/build/outputs/apk/domestic/release/app-domestic-release.apk
+          version="${GITHUB_REF_NAME#v}"
+          versioned="castbay-launcher-${version}.apk"
+          cp "$apk" "$versioned"
+          cp "$apk" castbay-launcher.apk
+          {
+            echo 'files<<EOF'
+            echo castbay-launcher.apk
+            echo "$versioned"
+            if [ "$GITHUB_REF_NAME" = "v1.1.0" ]; then
+              cp "$apk" castbay-tv.apk
+              echo castbay-tv.apk
+            fi
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
 
       - name: Prepare curated release notes
         run: python3 tools/release-notes.py --version "${GITHUB_REF_NAME}" --format github > release-notes.md
@@ -69,8 +84,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: |
-            castbay-tv.apk
+          files: ${{ steps.stage.outputs.files }}
           body_path: release-notes.md
           generate_release_notes: false
 

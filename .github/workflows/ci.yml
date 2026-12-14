@@ -14,6 +14,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  worker-routes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Test versioned release asset routes
+        run: node --test functions/releases.test.mjs functions/download.test.mjs
+
   legacy-telemetry:
     runs-on: ubuntu-latest
     steps:

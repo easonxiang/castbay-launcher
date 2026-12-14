@@ -1,3 +1,17 @@
 {
-  "releases": []
+  "releases": [
+    {
+      "v": "1.1.0",
+      "zh": [
+        "以投屏设备和电视信号源为中心整理首页体验。",
+        "改进遥控器焦点导航、关于页面和内置法律文本。",
+        "统一 CastBay Launcher 品牌、安装包名称和更新入口。"
+      ],
+      "en": [
+        "Center the home screen experience on casting devices and TV inputs.",
+        "Improve remote focus navigation, the About page, and in-app legal documents.",
+        "Unify CastBay Launcher branding, APK names, and update entry points."
+      ]
+    }
+  ]
 }

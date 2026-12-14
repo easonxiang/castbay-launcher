@@ -7,7 +7,7 @@
 ## 设备与边界
 
 - model（`ro.product.model`）：`长虹智能电视`，manufacturer：`ChangHong`，product（`ro.product.name` / `Build.PRODUCT`）：`mt5520_ll`，device：`ChangHong`，API 22。2026-11-03 通过 ADB 只读核实；`mt5520_ll` 不是 `Build.MODEL`。
-- 使用完整版 `app/`，不是 Android 4.x 的 Lite。
+- 使用完整版 `app/`，不是已经停止维护的 Android 4.x 构建。
 - 固件仍带 `com.android.settings`，标准设置 Intent 和该应用磁贴会打开安卓原生界面。
 - 电视地址、原始数值、签名及备份文件只记在 `local/TVS.md`。
 

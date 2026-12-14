@@ -4,7 +4,7 @@
 
 - 原桌面是 `com.youku.taitan.tv`（酷喵，`/system/app/AliTvTitan`，system uid）。固件把主页键交给它；它不在时主页键什么都不做。守护靠「原桌面一出现就切回」接管，主页键先露酷喵约 2 秒。
 - 遥控器 HaierTV-RC 的主页键是 KEY_HOMEPAGE（172），固件的键位表没有它（1.89 起守护当主页键处理，#1388 早先）。
-- 设置：`com.haier.tv.menusetting/.RootActivity` 要 `com.huanglong.permission.COMMON_PERMISSION`（signature|privileged），第三方 App 启动会抛 SecurityException；`android.settings.SETTINGS` 解析到的系统设置页画不出来。1.95 之后选设置候选时跳过要权限的（Lite 同），这台的设置仍然打不开。
+- 设置：`com.haier.tv.menusetting/.RootActivity` 要 `com.huanglong.permission.COMMON_PERMISSION`（signature|privileged），第三方 App 启动会抛 SecurityException；`android.settings.SETTINGS` 解析到的系统设置页画不出来。1.95 之后选设置候选时跳过要权限的（旧版 Android 4.x 构建也使用该逻辑），这台的设置仍然打不开。
 - logcat 三个缓冲区都是空的，只能看 Aerial 自己的诊断。
 
 ## 海尔 WATERFALL_T962（Amlogic gxbaby，YunOS 5.1 / 安卓 5.1，920 MB，#1491，报告人实测）

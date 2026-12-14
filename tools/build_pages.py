@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "weenas/castbay-launcher"
 API = f"https://api.github.com/repos/{REPO}"
-UPSTREAM_ICON_BASE = "https://aerial.qust.me/icons"
+PUBLIC_ICON_BASE = "https://launcher.castbay.app/icons"
 
 
 def github_headers(accept="application/vnd.github+json"):
@@ -68,7 +68,10 @@ def main():
     download_dir = SITE / "download"
     shutil.rmtree(download_dir, ignore_errors=True)
     download_dir.mkdir(parents=True)
-    apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") == "castbay-tv.apk"] if latest else []
+    apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") == "castbay-launcher.apk"] if latest else []
+    if latest and not apk_assets:
+        version = latest.get("tag_name", "").lstrip("v")
+        apk_assets = [asset for asset in latest.get("assets", []) if asset.get("name") in {"castbay-tv.apk", f"castbay-launcher-{version}.apk"}]
     if latest and not apk_assets:
         raise SystemExit(f"Release {latest.get('tag_name')} has no castbay-tv.apk asset")
     # Zero means there is no published release yet; Pages Functions use the same sentinel.
@@ -112,7 +115,7 @@ def main():
     icons_dir = SITE / "icons"
     shutil.rmtree(icons_dir, ignore_errors=True)
     icons_dir.mkdir(parents=True)
-    icon_index = get_public_json(f"{UPSTREAM_ICON_BASE}/index.json")
+    icon_index = get_public_json(f"{PUBLIC_ICON_BASE}/index.json")
     icon_paths = sorted({
         entry["p"]
         for choices in icon_index.get("choices", {}).values()
@@ -124,7 +127,7 @@ def main():
     (icons_dir / "p").mkdir()
 
     def fetch_icon(relative_path):
-        download_public(f"{UPSTREAM_ICON_BASE}/{relative_path}", icons_dir / relative_path)
+        download_public(f"{PUBLIC_ICON_BASE}/{relative_path}", icons_dir / relative_path)
 
     with ThreadPoolExecutor(max_workers=12) as pool:
         list(pool.map(fetch_icon, icon_paths))
