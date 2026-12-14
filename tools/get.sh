@@ -9,11 +9,11 @@
 #   curl -fsSL .../install.sh | TV=<tv-ip> bash -s restore      # give Home back to the TV's launcher
 #
 # Needs curl, unzip and python3 (TCL only). If adb is not installed, Google's platform-tools are
-# downloaded into ~/.cache/aerial and used from there.
+# downloaded into ~/.cache/castbay-launcher and used from there.
 set -euo pipefail
 : "${TV:?set TV to the TV IP address, e.g. curl ... | TV=192.168.1.20 bash}"
 REPO=weenas/castbay-launcher
-REF="${AERIAL_REF:-main}"
+REF="${CASTBAY_REF:-main}"
 RAW="https://raw.githubusercontent.com/$REPO/$REF"
 SITE=https://launcher.castbay.app
 
@@ -23,7 +23,7 @@ if ! command -v adb >/dev/null; then
     Linux) os=linux ;;
     *) echo "No adb found. Install Android platform-tools, then run again." >&2; exit 1 ;;
   esac
-  cache="${XDG_CACHE_HOME:-$HOME/.cache}/aerial"
+  cache="${XDG_CACHE_HOME:-$HOME/.cache}/castbay-launcher"
   if [ ! -x "$cache/platform-tools/adb" ]; then
     echo "adb not found; downloading Android platform-tools into $cache"
     mkdir -p "$cache"
@@ -39,7 +39,7 @@ trap 'rm -rf "$dir"' EXIT
 mkdir -p "$dir/tools"
 for f in install.sh restore.sh; do
   # The site has main's scripts as of the last release; another ref comes from GitHub only.
-  { [ -z "${AERIAL_REF:-}" ] && curl -fsSL --connect-timeout 10 "$SITE/tools/$f" -o "$dir/tools/$f"; } \
+  { [ -z "${CASTBAY_REF:-}" ] && curl -fsSL --connect-timeout 10 "$SITE/tools/$f" -o "$dir/tools/$f"; } \
     || curl -fsSL --connect-timeout 10 "$RAW/tools/$f" -o "$dir/tools/$f"
 done
 chmod +x "$dir/tools/"*.sh

@@ -53,7 +53,7 @@ standard/guard 版、改不改包名都一样；强杀还会清空无障碍绑�
 
 ## 超3 X55（X3-55）的信号源（#818 #998）
 
-同代的 X3-55（MStar monaco / guava，安卓 5.0.1，两位用户）没有 `tv_input` 服务（`service check tv_input` 为 not found，`service list` 里只有 MStar 的 `com.mstar.android.tv.ITvService`），Aerial 一个信号源都列不出。乐视自己的 `com.stv.signalsourcemanager/.MainActivity` 用 `am start` 能直接切到信号源画面，但只回到上次用的口，`sourceId` 之类参数不认（三张截图逐字节对比）。main 上（未发版）控制中心「信号源」在没有信号源时打开它（`SystemProbe.openInputPicker` 最后一条，Lite 同），没有真机验证。按主页键时 EUI 自己会拉起桌面和这个信号源应用，和守护抢（见上文），这次没改。
+同代的 X3-55（MStar monaco / guava，安卓 5.0.1，两位用户）没有 `tv_input` 服务（`service check tv_input` 为 not found，`service list` 里只有 MStar 的 `com.mstar.android.tv.ITvService`），Aerial 一个信号源都列不出。乐视自己的 `com.stv.signalsourcemanager/.MainActivity` 用 `am start` 能直接切到信号源画面，但只回到上次用的口，`sourceId` 之类参数不认（三张截图逐字节对比）。main 上（未发版）控制中心「信号源」在没有信号源时打开它（`SystemProbe.openInputPicker` 最后一条），没有真机验证。按主页键时 EUI 自己会拉起桌面和这个信号源应用，和守护抢（见上文），这次没改。
 
 ## 超4 X4-50 / X4-75（安卓 6.0 eUI）
 
@@ -69,11 +69,11 @@ standard/guard 版、改不改包名都一样；强杀还会清空无障碍绑�
 
 ## X50 Air（安卓 4.3 EUI 6.0，MStar Napoli，#1172）
 
-固件 `framework-letv.jar` 的 `DesktopManagerService.startDockOrHome` 在主页键时显式启动 `com.stv.launcher/.activity.Launcher`，不经过系统的默认桌面；停用这个包或组件后主页键直接 NPE、没有回退。报告人用 root 换掉系统桌面、装同包名的转发壳才让 Lite 接管，这和 Aerial 只装自己的原则冲突，不推荐。不改系统时，Lite 只能当普通 App 用。
+固件 `framework-letv.jar` 的 `DesktopManagerService.startDockOrHome` 在主页键时显式启动 `com.stv.launcher/.activity.Launcher`，不经过系统的默认桌面；停用这个包或组件后主页键直接 NPE、没有回退。报告人用 root 换掉系统桌面、装同包名的转发壳才让当时的旧版 Android 4.x 构建接管，这和应用只安装自身的原则冲突，不推荐。不改系统时，该旧版只能当普通 App 用。
 
 ## 信号源直达（S50 Air，安卓 4.3，#1302）
 
-`com.stv.signalsourcemanager/.MainActivity`（导出）收 extra `extraPort`：`"HDMI 1"` / `"HDMI 2"` / `"HDMI 3"`、`"Analog TV"`、`"Digital TV"`、`"Composite"`、`"YPBPR"`、`"VGA"` 直接切；`"HDMI"`、`"Super TV"` 是切回上次用的 HDMI。报告人反编译 + 实测。Lite 的信号源磁贴留到功能轮次。
+`com.stv.signalsourcemanager/.MainActivity`（导出）收 extra `extraPort`：`"HDMI 1"` / `"HDMI 2"` / `"HDMI 3"`、`"Analog TV"`、`"Digital TV"`、`"Composite"`、`"YPBPR"`、`"VGA"` 直接切；`"HDMI"`、`"Super TV"` 是切回上次用的 HDMI。报告人反编译 + 实测。该旧版没有信号源磁贴。
 
 ## 方向键一次跳几格（X4-40，安卓 6，#115）
 

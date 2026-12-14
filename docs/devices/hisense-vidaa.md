@@ -17,7 +17,7 @@
 | VIDAA_TV（MSD6A648） | Android 6.0（SDK 23） | 固件在 WindowManager 里把主页键映射成 `KEYCODE_F12`（`jamdeoBeforeDispatching`；`input keyevent KEYCODE_HOME` 也打印 `map KEYCODE_HOME to KEYCODE_F12`），弹 `com.jamdeo.launcher` 的 GlobalPanel（ty=2014 全屏浮层）；VIDAA 不开按键过滤（`keysPassThrough`），`filterHomeAlways` 无效；每次按主页先停约 5 秒浮层，从设置里按主页回不来。main 上（1.95 之后）安卓 6 也按 #808 的办法收掉浮层，没在真机验证 | #1505 |
 | VIDAA_TV（Hi3751V551） | Android 5.1.1（SDK 22） | 从磁贴开原桌面，守护刚放行就把随之出现的 GlobalPanel 当成主页键浮层收掉、拉回 Aerial（main 上改成放行期间不收，没在真机验证）；开机广告后黑屏停在 `com.jamdeo.tv.resources/.StickySiloStubActivity`，`list_sources` 为空，待报告人补 `persist.sys.last_source` 和 `silo_config.xml` | #1502 |
 | VIDAA_TV | Android 11，MT9603（mt5873，VX1S_4MIC），1080p | `persist.vt.use_home_pkg` 原来是空的，主页键照样由系统（uid 1000）按显式组件打开聚好看；`InputFilterEnabled: false`，守护的按键过滤（`filterHomeAlways`）不生效，只能事后拉回，闪 0.65–1 秒，聚好看的直播还会 2–6 秒后抢前台。写 `persist.vt.use_home_pkg=app.orchard.tv` 后主页键直达、重启开机第 1 秒就是 Aerial、待机唤醒正常（报告人 Agent 实测）。2.14 起安装脚本在属性为空但装有聚好看时也写（记 `-`，还原成空） | #1679 |
-| VIDAA_TV（老款） | Android 4.4.2，Hi3751（bigfish） | 只能装 Lite。选「始终」后当次开机有效，重启后固件清掉默认桌面、回到聚好看并重新弹选择框；`setprop persist.vt.use_home_pkg` 写不进去（读回为空）；Lite 没有守护，暂时没办法开机进 Lite | #1678 |
+| VIDAA_TV（老款） | Android 4.4.2，Hi3751（bigfish） | 只能安装当时的旧版 Android 4.x 构建。选「始终」后当次开机有效，重启后固件清掉默认桌面、回到聚好看并重新弹选择框；`setprop persist.vt.use_home_pkg` 写不进去（读回为空）；该旧版没有桌面守护，无法设置为开机桌面 | #1678 |
 | VIDAA C1 投影 | Android 9，MT9669 | 没有 role 服务，也没有 `persist.vt.use_home_pkg`；聚好看 HOME priority=50，守护拉起 Aerial 后 2–5 秒系统（uid 1000）又切回聚好看；`SYSTEM_ALERT_WINDOW` 被改回 ignore；暂时接管不了 | #323 |
 | 海信会议室触屏电视、海信投影 | 未说 | 投影打不开 ADB；会议室机只问了能否保留触屏（能，1.20 起支持触屏） | 微博 |
 | VIDAA_TV | Android 9，MTK9652（`m7642`），1080p，armeabi-v7a | 1.83 我的视频壁纸：打开控制中心或在里面按上下键后背景变黑，几秒后恢复；PixelCopy 太慢被停用（`copy=false copy_slow=true`），每次暂停都用 MediaMetadataRetriever 读帧，视频随后恢复时 `DECODING_FAILED`。下个版本起控制中心里不读帧、在 App 里软件解码关键帧、出错重试同一部（见下面「我的视频壁纸黑屏」） | #1251 |
@@ -93,17 +93,17 @@ Vidda C1S 激光投影（VIDAA_TV，MT9669，Android 9，PR #545）：聚好看�
 - 海信入口：`android.settings.WIFI_SETTINGS`，显式组件
   `com.android.tv.settings/com.hisense.systemsettings.MainActivity`。从 Aerial 上方启动时，
   截图确认直接弹出海信自己的 Wi-Fi 列表，不需要先在总设置中选择网络。
-- `SystemProbe` 和 Lite 的 `SystemIntents` 仅在该组件存在、启用且导出时优先使用它，
+- `SystemProbe` 和 旧版 Android 4.x 构建中的 `SystemIntents` 仅在该组件存在、启用且导出时优先使用它，
   不按品牌名或 `VIDAA_TV` 型号判断。其他电视的候选顺序不变；完整版保留原有启动失败和闪退回退机制。
 - 自动化：88 项单元测试通过，新增 7 项覆盖海信优先级、未安装/未导出/禁用时的回退、
   小米有线/无线优先级、TCL 标准 Wi-Fi action，以及实际启动 action 和通用设置入口不变。
-  standard、guard、Lite release 构建及 Lite lint 通过。
+  standard 与 guard release 构建及 lint 均通过；Android 4.x 构建属于历史版本。
 - 普通应用权限验证：独立包名的 release 诊断包直接编译当前 `SystemProbe`，执行 speed 编译后，
   系统日志确认由诊断包的普通应用 UID 发起上述显式 Wi-Fi action，海信设置页收到真实遥控器
   返回键后回到诊断页。测试包及电视上的临时文件已清理，没有改变默认 HOME 或网络配置。
 - 验证边界：本机没有与电视上 Aerial 1.61 匹配的签名密钥，未覆盖安装或卸载原桌面。
   完整控制中心点击流程、连接/更换 Wi-Fi 和高级选项未验证；#760 的另一台
-  85E5N Pro+（MT9653）以及 Android 4.x 的 Lite 尚未上机验证。
+  85E5N Pro+（MT9653）以及 旧版 Android 4.x 构建尚未上机验证。
 
 ## Android 14 应用内更新无响应（MT9655，#1162）
 

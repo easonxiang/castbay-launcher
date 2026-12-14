@@ -32,7 +32,7 @@ curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash
 curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<IP> bash
 ```
 
-- `report.sh` 只读，生成 `aerial-report-<机型>.md`：机型、固件、桌面和守护的状态、信号源、日志。
+- `report.sh` 只读，生成 `castbay-report-<机型>.md`：机型、固件、桌面和守护的状态、信号源、日志。
 - `selftest.sh` 会按主页键、打开电视设置，再看 映湾桌面 能不能回来，生成 `aerial-selftest-<机型>.md`。每一项是 `PASS`、`FAIL` 或 `SKIP`。征得用户同意后，可以加上这些选项再跑一次：
   - `STANDBY=1`：待机 70 秒再唤醒，看唤醒后是不是 映湾桌面。小米待机时会关掉 ADB，脚本会请用户用遥控器开机。
   - `REBOOT=1`：重启电视，记录开机后一分钟内每秒在前台的是什么。
@@ -106,6 +106,6 @@ adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigRec
 2. 处理之前的 `aerial-selftest-<机型>.md`，和处理之后再跑一次的结果。
 3. 试过的开关，每个的结果（有用、没用已改回）。
 4. 最终的 device profile JSON（有改动时）。
-5. `aerial-report-<机型>.md` 的全文。
+5. `castbay-report-<机型>.md` 的全文。
 
 用户同意后，把这份 Markdown 交给用户。

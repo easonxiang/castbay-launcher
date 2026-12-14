@@ -25,11 +25,10 @@ class DownloadTest(unittest.TestCase):
             (root / 'crc').write_bytes(valid.replace(b'fixture dex payload', b'corrupt dex payload'))
             (root / 'html').write_bytes(b'<html>gateway error</html>')
             (root / 'empty').write_bytes(b'')
-            old = root / 'castbay-tv.apk'
+            old = root / 'castbay-launcher.apk'
             old.write_bytes(b'previous file: do not remove on failure')
             scripts = {
                 'curl': '''#!/usr/bin/env bash
-printf '%s\\n' "$*" >> "$CURL_LOG"
 out=
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -39,7 +38,9 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case "$url" in
-  https://github.com/*) kind=$ARTIFACT ;;
+  https://launcher.castbay.app/download/castbay-launcher.apk|https://github.com/*)
+    printf '%s\n' "$url" >> "$CURL_LOG"
+    kind=$ARTIFACT ;;
   *) exit 99 ;;
 esac
 if [ "$kind" = network ]; then
@@ -89,7 +90,7 @@ esac
                 'downloads': (root/'curl.log').read_text().splitlines() if (root/'curl.log').exists() else [],
                 'installed': (root/'installed').read_bytes() if (root/'installed').exists() else None,
                 'valid': valid, 'output': old.read_bytes(),
-                'leftovers': [p.name for p in root.glob('aerial-*') if p != old],
+                'leftovers': [p.name for p in root.glob('castbay-launcher-*') if p != old],
             }
 
     def test_missing_unzip_fails_closed_before_download(self):
@@ -118,8 +119,8 @@ esac
                 got = self.run_download(kind)
                 self.assertNotEqual(got['result'].returncode, 0)
                 self.assertIn('Could not download', got['result'].stderr)
-                self.assertEqual(len(got['downloads']), 1)
-                self.assertIn('https://github.com/', got['downloads'][0])
+                self.assertEqual(len(got['downloads']), 3)
+                self.assertTrue(all('castbay-launcher.apk' in url for url in got['downloads'][:2]))
                 self.assertIsNone(got['installed'])
                 self.assertNotIn('install ', got['calls'])
                 self.assertNotIn('push ', got['calls'])

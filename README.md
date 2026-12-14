@@ -16,7 +16,7 @@ Designed for Android TV, TV boxes and projectors, with apps, wallpapers and aeri
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-555555?style=flat-square"></a>
 <img alt="Android TV 5.0+" src="https://img.shields.io/badge/Android%20TV-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white">
 
-> CastBay Launcher is a global-facing fork of [Aerial](https://github.com/pengchujin/aerial-tv) by pengchujin, licensed under the MIT License. The primary distribution is one Standard app; there is no separate Guard APK. The in-app Home Guard feature remains available on supported TVs. The project links to Weenas-hosted product information and app updates.
+> CastBay Launcher is an open-source TV home screen built around casting devices and inputs. It is based on pengchujin's Aerial project under the MIT License; attribution and license terms are preserved in [LICENSE](LICENSE). The primary distribution is one Standard app; there is no separate Guard APK. The in-app Home Guard feature remains available on supported TVs.
 
 ![CastBay Launcher's home screen](site/img/home.jpg)
 
@@ -108,7 +108,7 @@ Phone apps and web chats, including Doubao on a phone, only tell you the steps; 
 
 | Download | For |
 |---|---|
-| [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk) | Android 5.0 and later; try this first |
+| [castbay-launcher.apk](https://launcher.castbay.app/download/castbay-launcher.apk) | Android 5.0 and later; try this first |
 
 Then press Home: if Android asks which app to use, choose CastBay Launcher, then Always, and you're done (stock Android TV usually works this way). If Home goes straight back to the old launcher without asking (most Chinese-brand TVs), open CastBay Launcher from the app list; it shows "Make CastBay Launcher Your Home Screen", whose entries open the TV's settings for the home guard (Accessibility) and notification access. If the TV's settings don't have them, CastBay Launcher works only as an ordinary app; to take over Home, run the command below or hand it to an agent once (it installs over, settings stay).
 
@@ -122,14 +122,14 @@ curl -fsSL https://launcher.castbay.app/install.sh | KEEP_ADB=1 TV=192.168.1.20 
 
 On a TV that only offers Wireless debugging (step 1), `export ADB_PAIR=<pairing-screen IP:port> ADB_CODE=<6-digit code> ADB_CONNECT=<main-screen IP:port>` before running that command; one with no pairing-code entry (TCL Q10M, Q10L, Crane 6 Ultra and similar) first follows the [by-brand guide](docs/devices/adb-by-brand.md), authorizing once over a USB cable and running `adb tcpip 5555`, then runs the command as usual.
 
-**By hand**: download [castbay-tv.apk](https://launcher.castbay.app/download/castbay-tv.apk). On a TV that only offers Wireless debugging (step 1), do one of these first, then run the commands:
+**By hand**: download [castbay-launcher.apk](https://launcher.castbay.app/download/castbay-launcher.apk). On a TV that only offers Wireless debugging (step 1), do one of these first, then run the commands:
 
 - **With a pairing-code entry** (Sony BRAVIA on Android 14 and similar): pair as in step 1 and run `adb tcpip 5555` once connected, so the first line of the commands is 5555; without that, use the IP:port from the main Wireless debugging screen on the first line; the rest is the same.
 - **Without a pairing-code entry** (TCL Q10M, Q10L, Crane 6 Ultra and similar): follow the [by-brand guide](docs/devices/adb-by-brand.md) to connect the TV to a computer with a USB cable, then run `adb tcpip 5555` once authorized; until then, the first line's `adb connect <TV-IP>:5555` does not work.
 
 ```bash
 adb connect 192.168.1.20:5555
-adb install -r castbay-tv.apk
+adb install -r castbay-launcher.apk
 adb shell pm grant com.weenas.tv android.permission.WRITE_SECURE_SETTINGS
 adb shell cmd notification allow_listener com.weenas.tv/com.weenas.tv.guard.RevivalListener
 adb shell appops set com.weenas.tv SYSTEM_ALERT_WINDOW allow
@@ -141,7 +141,7 @@ The last line makes CastBay Launcher smoother on the TV: run it about 5 seconds 
 
 On Windows, use an agent, or follow the Windows steps in the [install guide](site/agent.md).
 
-**Updating**: from 1.32, Control Center shows New Version when there is one; choose Download and Install there and confirm in the TV's own installer (checked on Xiaomi and TCL). CastBay Launcher comes back afterwards with every setting kept. On TVs that do not let apps install apps, updating means running the install command again: the update page has a QR code that opens this TV's command on a phone, ready to copy or to hand to an agent. 1.31 and earlier have no such button, so this once, run the install command again.
+**Updating**: versions 1.0.x and later show New Version in Control Center when an update is available. Choose Download and Install and confirm in the TV's own installer; CastBay Launcher returns with its settings kept. On TVs that do not let apps install apps, run the install command again: the update page has a QR code that opens this TV's command on a phone, ready to copy or hand to an agent.
 
 ### Undo
 
@@ -162,7 +162,7 @@ Run the commands yourself on my computer, and at the end paste the raw output of
 
 - **Will it work on my TV?** See [Supported TVs](#supported-tvs) below.
 
-- **Installed only the APK from a USB stick**: from 1.32 CastBay Launcher has an icon in the TV's app list and, when opened, shows how to make it the Home screen. With the APK alone, Home, power-on and wake still go to the old launcher; run the command above or hand it to an agent once more (it installs over, settings stay).
+- **Installed only the APK from a USB stick**: CastBay Launcher has an icon in the TV's app list and, when opened, shows how to make it the Home screen. With the APK alone, Home, power-on and wake still go to the old launcher; run the command above or hand it to an agent once more (it installs over, settings stay).
 - **Skyworth: `adb install` fails with `INSTALL_FAILED_USER_RESTRICTED`**: run `adb shell settings put global verifier_verify_adb_installs 0`, then install again (from a user's report; see the [agent guide](site/agent.md#common-cases)).
 - **The firmware refuses home-screen apps**: the current release has one build that declares Android's Home category. Do not try to bypass the firmware restriction; report the TV model and full error message to the project.
 - **What `KEEP_ADB=1` does**: Xiaomi turns ADB off after standby; with it, CastBay Launcher turns it back on so you can update later.
@@ -174,7 +174,7 @@ Most TVs sold in China only accept their own home screen and clear third-party a
 
 ## Supported TVs
 
-Some entries below originate from Aerial upstream reports. Unless a row says that CastBay Launcher was tested, treat those reports as background rather than verification of the current CastBay release.
+Some entries below preserve historical device compatibility reports from the upstream project. Unless a row says that CastBay Launcher was tested, treat those reports as background rather than verification of the current CastBay release.
 
 
 ✅ works　⚠️ works with limits　❌ can't take over yet. Mostly from user reports; the linked notes (Chinese) have details.
@@ -188,8 +188,8 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 | Xiaomi | MiTV-ASTP0, ASTP1, NSOP0, MFTP0 | Android 9 | ✅ MFTP0 takes 30–60 s to come back after the system clears it ([notes](docs/devices/xiaomi-mitv-mftp0.md)) |
 | Xiaomi | Mi TV 4 / 4A / 4X / 3S, Mi Box 4 | Android 6 | ✅ From 1.43; Home takes a few seconds to return to Aerial ([notes](docs/devices/xiaomi-android6.md)) |
 | Xiaomi | Mi TV 2S (MIUITV 1.3.33) | Android 5.1 | ✅ Full app installed from USB; with Home Guard turned on from Control Center, Home, power cycle and standby wake return to Aerial ([#1237](https://github.com/pengchujin/aerial-tv/issues/1237)) |
-| Xiaomi | Mi TV 2 (MiTV2-49) | Android 4.3 | ❌ Aerial Lite installs and runs, but the system opens Xiaomi's launcher by component on Home, so it cannot be the home screen ([#770](https://github.com/pengchujin/aerial-tv/issues/770)) |
-| Huawei | M330 box | Android 4.4 | ❌ Aerial Lite installs, but the firmware sets its own launcher back as the default at every boot ([#850](https://github.com/pengchujin/aerial-tv/issues/850)) |
+| Xiaomi | Mi TV 2 (MiTV2-49) | Android 4.3 | ❌ the legacy Android 4.x build installed and ran, but the system opened Xiaomi's launcher by component on Home, so it could not be the home screen ([#770](https://github.com/pengchujin/aerial-tv/issues/770)) |
+| Huawei | M330 box | Android 4.4 | ❌ the legacy Android 4.x build installed, but the firmware set its own launcher back as the default at every boot ([#850](https://github.com/pengchujin/aerial-tv/issues/850)) |
 | Huawei | Vision 86 (KEPL-280D, HarmonyOS 4.3) | Android 10 | ⚠️ Default Home, Home Guard, screensaver, boot and Home work; Control Center's Settings, Network and Sound don't open (Huawei signature permissions), the brightness slider doesn't move the backlight, no inputs list ([#1830](https://github.com/pengchujin/aerial-tv/issues/1830)) |
 | Xiaomi (Fengmi) | Ultraman series projector | Android 9 | ✅ ([notes](docs/devices/xiaomi-ultraman-projector.md)) |
 | TCL | MT5879 (China), 98T8H | Android 11 | ✅ In daily use ([notes](docs/devices/tcl-mt5879-cn.md); 98T8H: [#803](https://github.com/pengchujin/aerial-tv/issues/803)) |
@@ -220,8 +220,8 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 | Skyworth / Coocaa | 55K5C (8R39_K5C) | Android 8 | ✅ From 1.95 Home no longer flashes Coocaa's launcher first, with `filterHomeAlways` written by an agent ([#1462](https://github.com/pengchujin/aerial-tv/issues/1462)) |
 | Skyworth / Coocaa | 8H42_V20 (Hi3751V553, 983 MB) | Android 5.1 | ✅ Home works; little memory, so it takes 5–10 s after boot to respond ([#1807](https://github.com/pengchujin/aerial-tv/issues/1807)) |
 | Skyworth / Coocaa | 5S21 (50K2, 7626K2), 5S05 (60U2), 8H66 H7 | Android 5.x | ⚠️ Aerial after boot and standby, but Home does not return to it; no inputs listed |
-| Skyworth / Coocaa | 8S26 14U (sky918_14U, MStar) | Android 4.3 | ❌ Aerial Lite installs and runs, but the firmware's `com.tianci.uiservice` opens Coocaa's launcher on Home with no chooser, so it is a plain app there ([#1529](https://github.com/pengchujin/aerial-tv/issues/1529)) |
-| Skyworth / Coocaa | 8H83 M6 (Hi3751V500) | Android 4.4 | ❌ Aerial Lite installs and runs, but the firmware opens its own launcher by component on Home and at power-on, and its chooser lists no third-party launcher ([#903](https://github.com/pengchujin/aerial-tv/issues/903)) |
+| Skyworth / Coocaa | 8S26 14U (sky918_14U, MStar) | Android 4.3 | ❌ the legacy Android 4.x build installed and ran, but the firmware's `com.tianci.uiservice` opened Coocaa's launcher on Home with no chooser, so it was a plain app there ([#1529](https://github.com/pengchujin/aerial-tv/issues/1529)) |
+| Skyworth / Coocaa | 8H83 M6 (Hi3751V500) | Android 4.4 | ❌ the legacy Android 4.x build installed and ran, but the firmware opened its own launcher by component on Home and at power-on, and its chooser listed no third-party launcher ([#903](https://github.com/pengchujin/aerial-tv/issues/903)) |
 | Skyworth / Coocaa | 8H57_H5 | Android 5.1 | ⚠️ Spins for a dozen seconds at boot before Aerial ([#785](https://github.com/pengchujin/aerial-tv/issues/785)) |
 | Skyworth | 65M9 (8H26_M9, Hi3751V553, 1 GB) | Android 5.1.1 | ✅ Home and a power cycle return to Aerial; Coocaa's launcher shows for 15–25 s at boot; standby, inputs and the screensaver untested ([#1613](https://github.com/pengchujin/aerial-tv/issues/1613)) |
 | Skyworth | 1AA46_D4 (T963) | Android 9 | ✅ ([#796](https://github.com/pengchujin/aerial-tv/issues/796)) |
@@ -236,7 +236,7 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 | Konka | Android TV 551 (Hi3751V551) | Android 5.1.1 | ✅ Boots straight into Aerial once it is chosen under Konka's Settings → General → Shortcuts → Boot to; Home Guard takes Home; the firmware has no `cmd` ([#1089](https://github.com/pengchujin/aerial-tv/issues/1089)); Hi3751V551E works with 1.95 guard, the wallpaper takes over ten seconds to appear after a boot ([#1504](https://github.com/pengchujin/aerial-tv/issues/1504)) |
 | LeTV | Super4 X55 (f608) | Android 6 | ✅ Installs, starts at boot, takes over Home; force-stopped ~4 s after switching apps, Back shows the stock launcher for ~4 s; the native boot ad remains ([notes](docs/devices/letv-x4-55.md), [#510](https://github.com/pengchujin/aerial-tv/issues/510)) |
 | LeTV | Super3 X65 (X65-168CQ) | Android 5.0.1 | ⚠️ Installs and draws; the firmware kills third-party launchers on Home, so takeover is unreliable ([notes](docs/devices/letv-x3-65.md)) |
-| LeTV | C1S box (reflashed with the c1s v3.0.35s lite firmware) | Android 4.x | ✅ Aerial Lite installs; the stock firmware has no ADB, so it takes a firmware with ADB on ([#1554](https://github.com/pengchujin/aerial-tv/issues/1554)) |
+| LeTV | C1S box (reflashed with the c1s v3.0.35s lite firmware) | Android 4.x | ✅ the legacy Android 4.x build installed; the stock firmware had no ADB, so it required firmware with ADB enabled ([#1554](https://github.com/pengchujin/aerial-tv/issues/1554)) |
 | Hisense / Vidda | VIDAA models | Android 5–14 | ⚠️ Home works, most boot into Hisense's home first; VIDAA C1 projector can't be taken over ([notes](docs/devices/hisense-vidaa.md)) |
 | Hisense | 27GX monitor (MT9655) | Android 14 | ✅ ADB needs To Fac set to M in the factory menu first; the UI is drawn at 1080p ([#1466](https://github.com/pengchujin/aerial-tv/issues/1466) [#1461](https://github.com/pengchujin/aerial-tv/issues/1461)) |
 | Hisense | 65E52D | Android 8 | ✅ Boots straight into Aerial ([#672](https://github.com/pengchujin/aerial-tv/issues/672)) |
@@ -244,8 +244,8 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 | Hisense | 85U7Q (VIDAA_TV, MT9655) | Android 14 | ✅ Boots straight into Aerial with both Hisense properties set (`persist.vt.use_home_pkg`, `persist.sys.boot.source_pkg`), which the install script sets from 2.17; ADB is wireless debugging only and pairs first; inputs are not listed ([#1727](https://github.com/pengchujin/aerial-tv/issues/1727)) |
 | Hisense | E5Q Pro | Android 11 | ✅ ([#790](https://github.com/pengchujin/aerial-tv/issues/790)) |
 | Hisense | 85U7G-PRO (MT9652) | Android 9 | ✅ After installing the APK, the first Home press offers Aerial; pick it and "Always", and the TV boots into Aerial without ADB ([#886](https://github.com/pengchujin/aerial-tv/issues/886)) |
-| Hisense | VIDAA_TV (MSD6A348) | Android 4.4 | ✅ Aerial Lite from a USB drive; pick it with "Always" at the Home prompt; no brightness ([#769](https://github.com/pengchujin/aerial-tv/issues/769)) |
-| Hisense | LED47K600X3D (VIDAA_TV, MT5880) | Android 4.0.4 | ⚠️ Aerial Lite installs and boots straight in; the remote's Home, APP and VOD keys open Hisense's own screens through a private path Aerial cannot catch ([#913](https://github.com/pengchujin/aerial-tv/issues/913)) |
+| Hisense | VIDAA_TV (MSD6A348) | Android 4.4 | ✅ the legacy Android 4.x build installed from a USB drive; it had to be selected with "Always" at the Home prompt; no brightness ([#769](https://github.com/pengchujin/aerial-tv/issues/769)) |
+| Hisense | LED47K600X3D (VIDAA_TV, MT5880) | Android 4.0.4 | ⚠️ the legacy Android 4.x build installed and booted straight in; the remote's Home, APP and VOD keys opened Hisense's own screens through a private path the app could not catch ([#913](https://github.com/pengchujin/aerial-tv/issues/913)) |
 | Hisense | VIDAA_TV (MT9603 / mt5873) | Android 11 | ✅ Boot, Home, HDMI and wake all land on Aerial ([#1266](https://github.com/pengchujin/aerial-tv/issues/1266)) |
 | Hisense | VIDAA_TV (MT9655, VX5SPRO) | Android 14 | ✅ Boots straight into Aerial once `persist.sys.boot.source_pkg` is set as in the [notes](docs/devices/hisense-vidaa.md) ([#1495](https://github.com/pengchujin/aerial-tv/issues/1495)) |
 | Hisense | 85E7H (VIDAA_TV, MTK9652 / m7642) | Android 9 | ✅ Installed by an agent, Aerial is the default Home ([#1794](https://github.com/pengchujin/aerial-tv/issues/1794)) |
@@ -280,7 +280,7 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 | Dangbei | Box Max1 (DBBOX5C) | Android 11 | ⚠️ Like the H3S, the firmware stops third-party apps on Home; Aerial comes back after about 10 s ([#1245](https://github.com/pengchujin/aerial-tv/issues/1245)) |
 | Dangbei | DBX5S Pro projector (MT5879) | Android 11 | ⚠️ The network goes down in standby; a cold boot stops on the TV input screen until Home is pressed ([#1453](https://github.com/pengchujin/aerial-tv/issues/1453) [#1454](https://github.com/pengchujin/aerial-tv/issues/1454)) |
 | Dangbei | F3 projector | Android 6 | ⚠️ Everything works on firmware V2.1.5.2 ([#1145](https://github.com/pengchujin/aerial-tv/issues/1145)); later firmware refuses third-party launchers and has no accessibility service ([#789](https://github.com/pengchujin/aerial-tv/issues/789)) |
-| China Mobile | CM101s box (Hi3798MV100) | Android 4.4.2 | ✅ Aerial Lite, installed with the one-line command ([#1052](https://github.com/pengchujin/aerial-tv/issues/1052)) |
+| China Mobile | CM101s box (Hi3798MV100) | Android 4.4.2 | ✅ the legacy Android 4.x build, installed with the one-line command ([#1052](https://github.com/pengchujin/aerial-tv/issues/1052)) |
 | JMGO | S621 | Android 13 | ❌ The firmware refuses writes to the accessibility setting; Home cannot be taken over ([#793](https://github.com/pengchujin/aerial-tv/issues/793)) |
 | Epson | DTP9733 projector | Android 11 | ✅ |
 | Yingke | T8 projector (KKTV-Android-TV-350, RK3128) | Android 7.1 (firmware says 9.0) | ✅ No ADB; standard installed from a USB drive, then press Home, pick Aerial and choose "Always" ([#1706](https://github.com/pengchujin/aerial-tv/issues/1706)) |
@@ -291,7 +291,7 @@ Rows mentioning Guard describe retired builds and do not establish compatibility
 
 - **Not supported**: LG webOS, Samsung Tizen, Huawei Vision sets without Android compatibility (the Vision 86 on HarmonyOS 4 with Android 10 works, see the table), and Android older than 5.0.
 - **Can't open ADB**: old LeTV sets, Honor Vision, old Konka models (no version number to tap).
-- **Slow or low-memory TVs**: from 1.48 Aerial picks Lite effects on its own (solid panels, no highlights); you can also choose it in Personalize → Effects.
+- **Slow or low-memory TVs**: CastBay Launcher uses Lite effects automatically (solid panels, no highlights), and you can also choose them in Personalize → Effects.
 
 <a id="adapt"></a>
 

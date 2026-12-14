@@ -205,7 +205,7 @@ Aerial 是默认桌面、守护绑定，主页键正常；但重启后一分钟�
 
 ## 7S77_M2（MStar M7221，安卓 8，#1508）：主页键是无 action 的显式 intent
 
-这台按主页键不走系统 HOME：框架按 `persist.service.homepage.pkg/cls` 发一个没有 action、没有 category 的显式 intent 给首页。Aerial 原来只认 HOME / MAIN，所以首页上按主页键焦点不回第一个磁贴。1.97 起「没有 action、目标是 Aerial 自己」也算主页键（Aerial 自己启动首页都带 MAIN）；报告人用同样的改法改 1.95 验证过，Lite 同步。守护在这台 `filter=true` 但收不到主页键。
+这台按主页键不走系统 HOME：框架按 `persist.service.homepage.pkg/cls` 发一个没有 action、没有 category 的显式 intent 给首页。Aerial 原来只认 HOME / MAIN，所以首页上按主页键焦点不回第一个磁贴。1.97 起「没有 action、目标是 Aerial 自己」也算主页键（Aerial 自己启动首页都带 MAIN）；报告人用同样的改法改 1.95 验证过，当时的 Android 4.x 构建也同步了该改动。守护在这台 `filter=true` 但收不到主页键。
 
 ## 8H57_H5（Hi3751V551，安卓 5.1.1，#1518）、8R720_P7F / 8R710_A6E（安卓 13，#1427）：Aerial 是默认桌面仍闪酷开桌面
 

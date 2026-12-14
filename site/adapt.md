@@ -32,7 +32,7 @@ curl -fsSL https://launcher.castbay.app/tools/report.sh | TV=<IP> bash
 curl -fsSL https://launcher.castbay.app/tools/selftest.sh | TV=<IP> bash
 ```
 
-- `report.sh` only reads, and writes `aerial-report-<model>.md`: model, firmware, Home and Home Guard state, inputs, log.
+- `report.sh` only reads, and writes `castbay-report-<model>.md`: model, firmware, Home and Home Guard state, inputs, log.
 - `selftest.sh` presses Home, opens the TV's settings, and checks that CastBay Launcher comes back; it writes `aerial-selftest-<model>.md` with `PASS`, `FAIL` or `SKIP` per check. With the user's consent, run it again with:
   - `STANDBY=1`: standby for 70 s, then wake; Xiaomi turns ADB off in standby, and the script asks for the remote's power key.
   - `REBOOT=1`: restart and log what is in front each second for the first minute.
@@ -102,6 +102,6 @@ Write `aerial-adapt-<model>.md` and show it to the user first:
 2. The self-test before, and after your changes.
 3. Each switch tried and its result (helped, or did not and was set back).
 4. The final device profile JSON, if changed.
-5. All of `aerial-report-<model>.md`.
+5. All of `castbay-report-<model>.md`.
 
 Once the user agrees, hand the file to the user.

@@ -89,7 +89,7 @@
 - 开机黑屏：乐视的 `Sandman` 一开机就以「用户请求」拉起屏保（当时是 Aerial 的照片屏保），壁纸约 70–100 秒后才画出来，看起来像黑屏。报告人把 `screensaver_enabled` 改成 0 后正常。
 - 开机先闪一下 `ResolverActivity`：三个 HOME 候选、没有默认；安卓 6 没有 `cmd`，只能在选择框里用遥控器选 Aerial「始终」。
 - 主页键闪原桌面：乐视固件按键时用 uid 1000 显式启动 `com.stv.launcher/.Launcher`，默认桌面挡不住；`filterHomeAlways` 有效（实体遥控器不闪，按住音量也正常）。
-- 设置：`android.settings.SETTINGS` 落到 AOSP 的空页面，乐视自己的 `com.stv.globalsetting/.activity.SettingActivity` 没有桌面入口；1.97 起排在 AOSP 之前（Lite 同）。
+- 设置：`android.settings.SETTINGS` 落到 AOSP 的空页面，乐视自己的 `com.stv.globalsetting/.activity.SettingActivity` 没有桌面入口；1.97 起排在 AOSP 之前（旧版 Android 4.x 构建也使用该逻辑）。
 - 没有 `tv_input`，信号源列不出来。
 
 ## 2026-11-19（#1623，X4-55 Curved，安卓 6，Aerial 2.0）

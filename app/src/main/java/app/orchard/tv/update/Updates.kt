@@ -48,7 +48,7 @@ import java.util.Locale
  * to ten minutes. Failed checks retry while Home is in front (#912).
  */
 object Updates {
-    private const val TAG = "AerialUpdates"
+    private const val TAG = "CastBayUpdates"
     private const val PREFS = "updates"
     /** The product site serves update metadata and APKs. */
     private val SITE_BASES = listOf("https://launcher.castbay.app")
@@ -372,7 +372,7 @@ object Updates {
         try {
             installer.openSession(id).use { session ->
                 file.inputStream().use { input ->
-                    session.openWrite("aerial.apk", 0, file.length()).use { out ->
+                    session.openWrite("castbay-launcher.apk", 0, file.length()).use { out ->
                         input.copyTo(out)
                         session.fsync(out)
                     }
@@ -608,7 +608,7 @@ object Updates {
     private fun apkFile(context: Context): File {
         // Android 5 and 6 installers read a file:// URI, so there the APK sits where they can read it.
         val dir = if (Build.VERSION.SDK_INT >= 24) context.cacheDir else context.externalCacheDir ?: context.cacheDir
-        return File(File(dir, "updates"), "aerial.apk")
+        return File(File(dir, "updates"), "castbay-launcher.apk")
     }
 
     /**
@@ -625,8 +625,8 @@ object Updates {
             if (Build.VERSION.SDK_INT < 24) file.setReadable(true, false)
             return verify(context, file)
         }
-        val name = "castbay-tv.apk"
-        val sources = SITE_BASES.map { "$it/download/$name" }
+        val names = listOf("castbay-launcher.apk", "castbay-tv.apk")
+        val sources = names.flatMap { name -> SITE_BASES.map { "$it/download/$name" } }
         for (url in sources) {
             val ok = runCatching { download(url, file) }
                 .onFailure { Log.w(TAG, "could not download $url", it) }

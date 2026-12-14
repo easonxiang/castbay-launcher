@@ -18,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,10 +45,11 @@ import java.time.Duration
 class UpdateSessionTest {
     private val app: Application = RuntimeEnvironment.getApplication()
     private val installer get() = app.packageManager.packageInstaller
-    private val apk = File(app.cacheDir, "updates/aerial.apk")
+    private val apk = File(app.cacheDir, "updates/castbay-launcher.apk")
 
     @Before
     fun prepare() {
+        assumeTrue("The Play flavor disables in-app updates", BuildConfig.SELF_UPDATER_ENABLED)
         // Robolectric reuses the app singleton but resets PackageInstaller's session IDs.
         val pending = ReflectionHelpers.getField<Any?>(Updates, "awaiting")
         if (pending != null) ReflectionHelpers.callInstanceMethod<Unit>(Updates, "stopAwaiting",
@@ -375,9 +377,9 @@ class UpdateSessionTest {
             @JvmStatic
             @Implementation
             fun getUriForFile(context: Context, authority: String, file: File): Uri {
-                assertEquals(File(context.cacheDir, "updates/aerial.apk"), file)
+                assertEquals(File(context.cacheDir, "updates/castbay-launcher.apk"), file)
                 assertEquals("${context.packageName}.files", authority)
-                return Uri.parse("content://$authority/updates/aerial.apk")
+                return Uri.parse("content://$authority/updates/castbay-launcher.apk")
             }
         }
     }

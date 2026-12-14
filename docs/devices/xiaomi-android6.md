@@ -34,7 +34,7 @@ Amlogic 平台、Android 6.0.x 的一批小米电视和盒子，问题基本相�
 ## 设置一闪就关（#834）
 
 - MiTV4-ANSM0、小米盒子 3S（MDZ-19-AA，queenchristina）：从 Aerial 打开 `com.xiaomi.mitv.settings/.entry.MainActivity`，它一出来就自己 finish（不是崩溃，`mLastPausedActivity ... f`）。它只是在 PatchWall 上弹设置浮层（`MitvSettingsPopup.showPopup`），桌面不是 PatchWall 就挂不上。原桌面打开正常；关掉守护也一样关。
-- 盒子 3S 的报告人验证了 `am broadcast -a com.xiaomi.intent.action.show.globalsetting` 能把浮层弹在 Aerial 上、遥控器能操作。main 上（未发版）：控制中心「设置」和设置磁贴打开小米设置后 0.8 秒内回到 Aerial、且 Aerial 有焦点，就改发这个广播（`SystemProbe.settingsFallbacks` + `LaunchFallback`）；Lite 同样（`SystemIntents.settingsBounced`）。MFTR0 也有这个接收器，但设置页正常打开，不会发。没有真机验证浮层这条路。
+- 盒子 3S 的报告人验证了 `am broadcast -a com.xiaomi.intent.action.show.globalsetting` 能把浮层弹在 Aerial 上、遥控器能操作。main 上（未发版）：控制中心「设置」和设置磁贴打开小米设置后 0.8 秒内回到 Aerial、且 Aerial 有焦点，就改发这个广播（`SystemProbe.settingsFallbacks` + `LaunchFallback`）；旧版 Android 4.x 构建也沿用了该行为（`SystemIntents.settingsBounced`）。MFTR0 也有这个接收器，但设置页正常打开，不会发。没有真机验证浮层这条路。
 - 报告人给的绕过：连按两次主页键进最近任务，从里面点「小米盒子设置」；或 `adb shell am start -n com.android.tv.settings/.MainSettings`。
 
 ## 米家 App 的主页键要等 5 秒（#933，MiTV4 pulpfiction 6.0.1）
@@ -59,9 +59,9 @@ Amlogic 平台、Android 6.0.x 的一批小米电视和盒子，问题基本相�
 
 米家的局域网控制（MiIO，UDP 54321，属 uid 1000）只在 PatchWall 上过前台之后才启动；Aerial 接管开机后 PatchWall 一直不上前台，它就不起来，米家显示离线。起来之后被 Aerial 盖住也不会停。推送通道（`SmartHome-Push`）是好的。App 没法直接启动这个系统服务；可能的办法是开机先让 PatchWall 露一下（像 `bootStockMs`），代价是每次开机先看到几秒小米桌面。待报告人查清 54321 属于哪个进程再定。
 
-## 安卓 4.x 的小米（Lite）
+## 历史 Android 4.x 小米设备记录
 
-- **小米电视 3S 48（MiTV3S-48 / hancock，MStar，4.4.4，#1157）**：主页键直接回 PatchWall，不弹「使用哪个应用」；PatchWall 应用信息里「清除默认设置」是灰的。`pm disable-user` 会被系统杀掉，报告人用 `pm block com.mitv.tvhome` 冻结后 Lite 成了唯一桌面，但 PatchWall 进程里的原厂信号源弹窗也跟着没了。冻结系统桌面不推荐（AGENTS.md），不写进安装说明；不冻结时 Lite 只能当普通 App 用。重启后网络 ADB 约 3 分钟才连得上。
-- **小米电视 2 49 寸（MiTV2-49，4.3，#1094）**：播放器 `com.xiaomi.mitv.tvplayer.EXTSRC_PLAY` 的 `input`：HDMI 1–3 = 23–25、AV = 2、模拟电视 = 1、VGA = 0；地面波是 `com.xiaomi.mitv.tvplayer.DTMB_PLAY` 打开 `dtmb.DTMBActivity`。Lite 1.13 起列 HDMI 1–3，main 上（未发版）加了 AV、模拟电视和（有那个页面时的）DTMB；VGA 不加，这几年的小米不是都有 VGA，又看不出来。
+- **小米电视 3S 48（MiTV3S-48 / hancock，MStar，4.4.4，#1157）**：主页键直接回 PatchWall，不弹「使用哪个应用」；PatchWall 应用信息里「清除默认设置」是灰的。`pm disable-user` 会被系统杀掉，报告人用 `pm block com.mitv.tvhome` 冻结后当时的旧版 Android 4.x 构建成了唯一桌面，但 PatchWall 进程里的原厂信号源弹窗也跟着没了。冻结系统桌面不推荐（AGENTS.md），不写进安装说明；不冻结时，该旧版只能当普通 App 用。重启后网络 ADB 约 3 分钟才连得上。
+- **小米电视 2 49 寸（MiTV2-49，4.3，#1094）**：播放器 `com.xiaomi.mitv.tvplayer.EXTSRC_PLAY` 的 `input`：HDMI 1–3 = 23–25、AV = 2、模拟电视 = 1、VGA = 0；地面波是 `com.xiaomi.mitv.tvplayer.DTMB_PLAY` 打开 `dtmb.DTMBActivity`。旧版 1.13 起可列出 HDMI 1–3，main 上（未发版）加了 AV、模拟电视和（有那个页面时的）DTMB；VGA 不加，这几年的小米不是都有 VGA，又看不出来。
 
 **守护在主线程查用量统计导致 ANR**（MiTV4-ANSM0，#1284）：冷启动后 40–150 秒负载高，`queryEvents` 超过 5 秒时遥控器全部失灵，进程被杀后停在 PatchWall。1.86 起每秒一次的查询放到后台线程（`usageWorker`）。开机和接管时的单次查询还在主线程。
