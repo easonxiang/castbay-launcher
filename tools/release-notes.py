@@ -33,16 +33,7 @@ def github_body(version: str, curated: dict) -> str:
     release = curated.get(version_key(version))
     if not release or not release.get("zh"):
         raise SystemExit(f"No curated Chinese release notes for {version}; refusing to publish generated notes")
-    if not release.get("en"):
-        raise SystemExit(f"No curated English release notes for {version}; refusing to publish incomplete release notes")
-    if not isinstance(release.get("code"), int) or release["code"] <= 0:
-        raise SystemExit(f"No valid Android version code is curated for {version}")
-    zh_intro = release.get("zh_intro")
-    en_intro = release.get("en_intro")
-    if not zh_intro or not en_intro:
-        raise SystemExit(f"Curated release notes for {version} need Chinese and English introductions")
-    lines = [f"## {version_key(version)}", zh_intro, *[f"- {item}" for item in release["zh"]], "",
-             f"## {version_key(version)}", en_intro, *[f"- {item}" for item in release["en"]]]
+    lines = [f"## {version_key(version)}", release["zh"][0], *[f"- {item}" for item in release["zh"][1:]]]
     return "\n".join(lines) + "\n"
 
 
@@ -71,8 +62,7 @@ def runtime_notes(raw, curated):
         note = curated.get(version)
         if not note or not note.get("zh"):
             continue
-        item = {"v": version, "code": note.get("code"), "zh_intro": note.get("zh_intro"),
-                "zh": note["zh"], "en_intro": note.get("en_intro"), "en": note.get("en", [])}
+        item = {"v": version, "zh": note["zh"], "en": note.get("en", [])}
         published_at = release.get("published_at") or note.get("date") or ""
         if published_at:
             item["date"] = published_at[:10]

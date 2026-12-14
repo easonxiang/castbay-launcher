@@ -36,12 +36,4 @@ class ReleaseNotesTest {
         assertEquals(listOf("1.10", "1.9"), ReleaseNotesParser.parse(shuffled, "1.8", "1.10", zh = false).map { it.version })
     }
 
-    @Test fun releaseVersionCodeMapsToItsVersionName() {
-        assertEquals("1.1.0", ReleaseNotesParser.versionForCode(
-            """{"releases":[{"v":"1.1.0","code":20,"zh":["first release"]}]}""", 20
-        ))
-        assertEquals(null, ReleaseNotesParser.versionForCode(
-            """{"releases":[{"v":"1.1.0","code":20}]}""", 21
-        ))
-    }
 }

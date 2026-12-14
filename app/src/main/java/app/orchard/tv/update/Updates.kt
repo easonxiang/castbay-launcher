@@ -53,7 +53,7 @@ object Updates {
     /** The product site serves update metadata and APKs. */
     private val SITE_BASES = listOf("https://launcher.castbay.app")
     private const val VERSION_PATH = "/download/version.txt"
-    private const val NOTES_PATH = "/changelog-notes.json"
+    private const val NOTES_PATH = "/download/notes.json"
 
     /**
      * A source that delivers less than [STALL_BYTES] in [STALL_MS] is given up for the next one
@@ -200,14 +200,11 @@ object Updates {
         throw failure ?: IllegalStateException("No update sites configured")
     }
 
-    /** Maps the latest published Android version code to its curated semantic version. */
+    /** The latest release version from the product site without a leading "v". */
     private fun readLatestTag(): String {
-        val code = readFromSites(VERSION_PATH).trim().toIntOrNull()
-            ?: throw IllegalStateException("Invalid update version code")
-        if (code <= BuildConfig.VERSION_CODE) return current
-        val notes = readFromSites(NOTES_PATH)
-        return ReleaseNotesParser.versionForCode(notes, code)
-            ?: throw IllegalStateException("No release metadata for update version code $code")
+        return readFromSites(VERSION_PATH).trim().removePrefix("v").also { version ->
+            require(version.matches(Regex("\\d+(?:\\.\\d+)*"))) { "Invalid update version" }
+        }
     }
 
     // ---- Installing the new version from Control Center ----
