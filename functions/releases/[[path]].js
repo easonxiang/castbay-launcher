@@ -1,9 +1,8 @@
-import { serveApk } from '../_lib/r2-download.js';
 export async function onRequestGet(context) {
   const path=Array.isArray(context.params.path)?context.params.path.join('/'):context.params.path;
   const versioned=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher-\d+(?:\.\d+)+\.apk)$/);
   if(versioned && versioned[1].replace(/^v/, '') === versioned[2].slice('castbay-launcher-'.length, -'.apk'.length)) {
-    return serveApk(context,`releases/${path}`);
+    return Response.redirect(`https://github.com/weenas/castbay-launcher/releases/download/${versioned[1].startsWith('v') ? versioned[1] : `v${versioned[1]}`}/${versioned[2]}`, 302);
   }
   const versionedChecksum=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-launcher-(\d+(?:\.\d+)+)\.apk)\.sha256$/);
   const legacyChecksum=path?.match(/^(v?\d+(?:\.\d+)+)\/(castbay-tv(?:-guard)?\.apk)\.sha256$/);
@@ -16,6 +15,5 @@ export async function onRequestGet(context) {
     if(!/^[a-f0-9]{64}$/i.test(digest||'')) return new Response('Checksum unavailable',{status:404});
     return new Response(`${digest.toLowerCase()}  ${checksum.name}\n`,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
   }
-  if(!/^v?\d+(?:\.\d+)+\/castbay-tv(?:-guard)?\.apk$/.test(path||'')) return new Response('Not found',{status:404});
-  return serveApk(context,`releases/${path}`);
+  return new Response('Not found',{status:404});
 }

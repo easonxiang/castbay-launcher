@@ -1,25 +1,57 @@
-import { serveApk } from '../_lib/r2-download.js';
+const RELEASES_API = 'https://api.github.com/repos/weenas/castbay-launcher/releases/latest';
+const CACHE_KEY = 'https://launcher.castbay.app/__cache/latest-version-code';
+
+async function latestVersionCode(context) {
+  const cache = globalThis.caches?.default;
+  const cacheKey = new Request(CACHE_KEY);
+  const cached = await cache?.match(cacheKey);
+  if (cached) return cached.text();
+
+  const fetcher = context.env?.RELEASE_FETCH || fetch;
+  const releaseResponse = await fetcher(RELEASES_API, {
+    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'CastBay-Launcher' },
+  });
+  if (releaseResponse.status === 404) return '0';
+  if (!releaseResponse.ok) throw new Error(`Release API returned ${releaseResponse.status}`);
+  const release = await releaseResponse.json();
+  const tag = String(release.tag_name || '').replace(/^v/, '');
+  if (!/^\d+(?:\.\d+)+$/.test(tag)) throw new Error('Latest release has an invalid tag');
+
+  const notesResponse = await fetcher(new URL('/changelog-notes.json', context.request.url), {
+    headers: { Accept: 'application/json' },
+  });
+  if (!notesResponse.ok) throw new Error(`Release metadata returned ${notesResponse.status}`);
+  const notes = await notesResponse.json();
+  const item = Array.isArray(notes.releases) && notes.releases.find(releaseNote =>
+    String(releaseNote.v || '').replace(/^v/, '') === tag,
+  );
+  const code = Number(item?.code);
+  if (!Number.isSafeInteger(code) || code <= 0) throw new Error(`No version code is published for ${tag}`);
+
+  const result = String(code);
+  if (cache) {
+    const response = new Response(result, { headers: { 'Cache-Control': 'public, max-age=300' } });
+    context.waitUntil?.(cache.put(cacheKey, response));
+  }
+  return result;
+}
+
 export async function onRequestGet(context) {
-  const requested=context.params.file;
-  const name=requested === 'castbay-tv.apk' || requested === 'castbay-launcher.apk' ? requested :
-    /^castbay-launcher-\d+(?:\.\d+)+\.apk$/.test(requested) ? requested : null;
-  if(!name && !["version.txt", "notes.json"].includes(context.params.file)) return context.next();
-  const latest=await context.env.TV_STORAGE.get('releases/latest.json');
-  if(!latest) {
-    if(context.params.file === "version.txt") return new Response('0',{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});
-    if(context.params.file === "notes.json") return new Response(JSON.stringify({releases:[]}),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
-    return new Response('Release unavailable',{status:503});
+  const file = context.params.file;
+  if (file === 'version.txt') {
+    try {
+      const code = await latestVersionCode(context);
+      return new Response(code, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } });
+    } catch {
+      return new Response('Release metadata unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    }
   }
-  const {tag,notes_key}=await latest.json();
-  if(!/^v?\d+(?:\.\d+)+$/.test(tag)) return new Response('Release unavailable',{status:503});
-  if(context.params.file === "version.txt") return new Response(tag,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-cache'}});
-  if(context.params.file === "notes.json") {
-    // Older pointers predate R2 notes; keep their existing static notes until backfilled.
-    if(!notes_key) return context.next();
-    if(notes_key !== `releases/${tag}/notes.json`) return new Response('Release unavailable',{status:503});
-    const notes=await context.env.TV_STORAGE.get(notes_key);
-    if(!notes) return new Response('Release notes unavailable',{status:503});
-    return new Response(notes.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
-  }
-  return serveApk(context,`releases/${tag}/${name}`);
+  if (file === 'notes.json') return context.next();
+
+  const name = file === 'castbay-tv.apk' || file === 'castbay-launcher.apk' ? file :
+    /^castbay-launcher-\d+(?:\.\d+)+\.apk$/.test(file) ? file : null;
+  if (!name) return context.next();
+
+  const target = new URL(`https://github.com/weenas/castbay-launcher/releases/latest/download/${encodeURIComponent(name)}`);
+  return Response.redirect(target, 302);
 }
