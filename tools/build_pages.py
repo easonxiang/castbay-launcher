@@ -85,14 +85,8 @@ def main():
         for release in releases
         if release.get("tag_name")
     }
-    latest_version = latest["tag_name"].lstrip("v") if latest else None
-    latest_note = next((release for release in curated_data.get("releases", [])
-                        if release.get("v") == latest_version), None)
-    version_code = latest_note.get("code") if latest_note else None
-    if latest and (not isinstance(version_code, int) or version_code <= 0):
-        raise SystemExit(f"Release {latest_version} has no valid curated Android version code")
-    version = str(version_code) if isinstance(version_code, int) and version_code > 0 else "0"
-    # Zero means no published release has matching curated version-code metadata.
+    # Zero means there is no published release yet.
+    version = latest["tag_name"] if latest else "0"
     (download_dir / "version.txt").write_text(version, encoding="utf-8")
 
     notes_data = {

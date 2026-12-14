@@ -130,12 +130,6 @@
       notes.className = 'release-notes';
       const preferred = lang === 'zh' ? 'zh' : 'en';
       const fallback = preferred === 'zh' ? 'en' : 'zh';
-      const intro = release[`${preferred}_intro`] || release[`${fallback}_intro`];
-      if (intro) {
-        const paragraph = document.createElement('p');
-        paragraph.textContent = intro;
-        notes.append(paragraph);
-      }
       const chosen = makeNotes(release[preferred], preferred) || makeNotes(release[fallback], fallback);
       if (chosen) notes.append(chosen);
       article.append(heading, notes, makeDownloads(release));

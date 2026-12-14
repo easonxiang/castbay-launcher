@@ -2,9 +2,8 @@
   "releases": [
     {
       "v": "1.1.0",
-      "code": 20,
-      "zh_intro": "映湾桌面首个开源版本。",
       "zh": [
+        "映湾桌面首个开源版本。",
         "界面优化：关于页与设置细节打磨，焦点与排版更顺手",
         "首次启动直接进入桌面，匿名统计与崩溃报告默认关闭，可在设置中开启",
         "用户协议、隐私政策、开源许可均可在 APP 内查看",
@@ -12,8 +11,8 @@
         "上报通道切换，开启后立即上报",
         "清理上游残留，更新检查与安装脚本指向新地址"
       ],
-      "en_intro": "First open-source release of CastBay Launcher.",
       "en": [
+        "First open-source release of CastBay Launcher.",
         "UI polish: About page and settings refinements, smoother focus and layout",
         "First launch goes straight to the desktop; anonymous statistics and crash reports are off by default and can be enabled in Settings",
         "Terms, Privacy Policy and open-source licences are viewable in-app",
