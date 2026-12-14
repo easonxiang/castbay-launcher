@@ -59,6 +59,26 @@ class IconLibraryTest {
     }
 
     @Test
+    fun fdroidIndexKeepsOnlyMitLicensedSources() {
+        val index = """
+            {"v":2,
+             "icons":{"a.b":"p/a.b-mit.png"},
+             "choices":{"a.b":[
+               {"id":"le5inioo","p":"p/a.b-mit.png","by":"le5inioo"},
+               {"id":"aerial","p":"p/a.b-generated.jpg","by":"aerial"},
+               {"id":"tvos","p":"p/a.b-tvos.png","by":"tvos"},
+               {"id":"dangbei","p":"p/a.b-dangbei.png","by":"dangbei"}]},
+             "credits":{"le5inioo":{"name":"le5inioo"},"aerial":{"name":"CastBay"},
+                       "tvos":{"name":"tvOS app"},"dangbei":{"name":"Dangbei"}}}
+        """.trimIndent()
+
+        val (choices, credits) = IconLibrary.read(index, mitOnly = true)!!
+        assertEquals(listOf("le5inioo", "aerial"), choices.getValue("a.b").map { it.id })
+        assertEquals(setOf("le5inioo", "aerial"), credits.keys().asSequence().toSet())
+        assertNull(IconLibrary.read("""{"v":1,"icons":{"a.b":"p/a.b.png"}}""", mitOnly = true))
+    }
+
+    @Test
     fun picksAmongPicturesOnThisTv() {
         val dir = File(context.filesDir, "library").apply { mkdirs() }
         File(dir, "index.json").writeText(v2)

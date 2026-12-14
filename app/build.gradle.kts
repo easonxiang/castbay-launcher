@@ -40,10 +40,23 @@ android {
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATER_ENABLED", "false")
+            buildConfigField("boolean", "REMOTE_WALLPAPER_SOURCES_ENABLED", "true")
+            buildConfigField("boolean", "TELEMETRY_ENABLED", "true")
+            buildConfigField("boolean", "MIT_ICON_SOURCES_ONLY", "false")
         }
         create("domestic") {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATER_ENABLED", "true")
+            buildConfigField("boolean", "REMOTE_WALLPAPER_SOURCES_ENABLED", "true")
+            buildConfigField("boolean", "TELEMETRY_ENABLED", "true")
+            buildConfigField("boolean", "MIT_ICON_SOURCES_ONLY", "false")
+        }
+        create("fdroid") {
+            dimension = "store"
+            buildConfigField("boolean", "SELF_UPDATER_ENABLED", "false")
+            buildConfigField("boolean", "REMOTE_WALLPAPER_SOURCES_ENABLED", "false")
+            buildConfigField("boolean", "TELEMETRY_ENABLED", "false")
+            buildConfigField("boolean", "MIT_ICON_SOURCES_ONLY", "true")
         }
     }
 
