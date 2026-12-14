@@ -5,6 +5,8 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -54,6 +56,7 @@ def download_public(url, path):
 
 
 def main():
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_legal.py")], check=True)
     branch = os.environ.get("CF_PAGES_BRANCH")
     if branch and branch != "main":
         print(f"Preparing static Pages preview for branch {branch}; production-only release assets are omitted")
