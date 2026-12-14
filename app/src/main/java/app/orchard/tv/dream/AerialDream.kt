@@ -16,7 +16,6 @@ import app.orchard.tv.MainActivity
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.system.MissingClipboard
 import app.orchard.tv.ui.theme.canvasDensity
-import app.orchard.tv.weather.Weather
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -65,7 +64,6 @@ class AerialDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
         LiveFilm.onHome?.letDecoderGo()
         Wallpapers.init(this)
         Wallpapers.fitScreen(this)
-        Weather.init(this)
         val canvas = canvasDensity(resources.displayMetrics)
         setContentView(
             ComposeView(this).apply {

@@ -113,7 +113,7 @@ private val PlateMarginBottom = 30.dp
 /**
  * The gap between the two rows on one plate in two-row mode, with no names under them there: the
  * 50 dp the grid keeps for names left a wide empty band across the glass, and with four a row
- * pushed the plate up into the weather line.
+ * pushed the plate up against the clock.
  */
 private val ShelfRowGap = 30.dp
 
@@ -127,11 +127,8 @@ private val RowNameRoom = 50.dp
 /** Where the large clock's date sits: just under the status pill. */
 private val LargeClockTop = 80.dp
 
-/**
- * From the large clock's top to where the shelf may start: its weather line ends some 136 dp down
- * (216 dp from the top, MiTV-MFTR0, 1.65), and a gap.
- */
-private val LargeClockHeight = 152.dp
+/** Date, the gap, and the large time, with room before the shelf. */
+private val LargeClockHeight = 112.dp
 
 /**
  * The highest the large clock may go to make room for two rows, level with the status pill. Only
@@ -204,7 +201,7 @@ private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Bo
         (twoRowFit - (if (plate) PlatePadV else 0.dp) - LargeClockHeight)
             .coerceIn(if (clockRight) LargeClockTop else LargeClockTopMin, LargeClockTop)
 
-    /** The highest two rows may start: under the large clock's weather line. What does not fit lifts in on the second row ([shelfLift]). */
+    /** The highest two rows may start: under the large clock. What does not fit lifts in on the second row ([shelfLift]). */
     private val twoRowFloor = if (largeClock) clockY + LargeClockHeight + if (plate) PlatePadV else 0.dp else 0.dp
 
     /**
@@ -757,8 +754,7 @@ fun HomeScreen(
                     .offset { IntOffset(0, -scroll.value.roundToInt()) },
             ) {
                 val clockRight = AerialSettings.clockRight
-                // The large clock stands over the top row; the small one is the time and weather in
-                // one line, top left or beside the pill, so the wallpaper keeps the screen.
+                // The clock stands over the top row while the wallpaper keeps the rest of the screen.
                 if (AerialSettings.largeClock) {
                     ShelfClock(
                         now = now,
@@ -882,7 +878,7 @@ fun HomeScreen(
 
         // The pill holds only the network and Control Center. The time joins it once the clock
         // above the top row has scrolled away, so the screen never shows the time twice. The small
-        // clock on the right puts the time and weather just left of the pill.
+        // clock on the right puts the time just left of the pill.
         Row(
             Modifier
                 .align(Alignment.TopEnd)

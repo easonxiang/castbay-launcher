@@ -150,10 +150,10 @@ object AerialSettings {
     /** The Liquid Glass plate under the top row; some prefer the apps straight on the wallpaper (#151). */
     var homePlate by mutableStateOf(true); private set
 
-    /** The clock, with the date and weather, in the top right instead of the top left. */
+    /** The clock, with the date, in the top right instead of the top left. */
     var clockRight by mutableStateOf(false); private set
 
-    /** The date and weather over a big clock above the top row, instead of one small line in the corner. */
+    /** The date over a big clock above the top row, instead of one small line in the corner. */
     var largeClock by mutableStateOf(false); private set
 
     /**
@@ -171,9 +171,6 @@ object AerialSettings {
      * The grid below and panels still stop it: they cover it.
      */
     var wallpaperAlwaysMoves by mutableStateOf(false); private set
-
-    /** The weather beside the clock; off for those who want the time alone (issue #472). */
-    var showWeather by mutableStateOf(true); private set
 
     /**
      * The time over Aerial's aerial and photo screensavers (issue #240: TCL's firmware puts its own
@@ -260,7 +257,6 @@ object AerialSettings {
         homePlate = prefs.getBoolean("home_plate", true)
         chosenAllNames = prefs.getBoolean("show_all_names", false)
         wallpaperAlwaysMoves = prefs.getBoolean("wallpaper_always_moves", false)
-        showWeather = prefs.getBoolean("show_weather", true)
         screensaverClock = prefs.getBoolean("screensaver_clock", true)
         screensaverCaption = prefs.getBoolean("screensaver_caption", true)
         // Before 1.28 this was on or off; on meant whichever sounds Aerial played.
@@ -378,11 +374,6 @@ object AerialSettings {
     fun chooseWallpaperAlwaysMoves(on: Boolean) {
         wallpaperAlwaysMoves = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("wallpaper_always_moves", on) }
-    }
-
-    fun chooseShowWeather(on: Boolean) {
-        showWeather = on
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_weather", on) }
     }
 
     fun chooseScreensaverClock(on: Boolean) {
