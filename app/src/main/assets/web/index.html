@@ -126,9 +126,6 @@
   .empty { color: var(--secondary); font-size: 15px; padding: 4px 4px 0; margin: 0; }
   .link { appearance: none; border: 0; background: none; color: var(--tint); padding: 0; cursor: pointer; }
 
-  .wx { display: flex; align-items: baseline; gap: 10px; }
-  .wx b { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
-  .wx span { color: var(--secondary); font-size: 15px; }
   .field { display: flex; align-items: center; gap: 8px; }
   .field input {
     flex: 1; min-width: 0; font: inherit; font-size: 17px; color: var(--label); background: none; border: 0; outline: none; padding: 0;
@@ -357,17 +354,6 @@
 
 <!-- More -->
 <section data-tab="more" hidden>
-  <h2 data-i18n="weather"></h2>
-  <div class="list">
-    <label class="item"><span class="txt" data-i18n="sw_weather"></span><input class="switch" type="checkbox" id="swWeather" data-setting="showWeather"></label>
-    <div class="item wx"><b id="wxNow">—</b><span id="wxPlace"></span></div>
-    <form class="item field" id="cityForm">
-      <input id="city" type="text" data-i18n-placeholder="city_ph" enterkeyhint="done" autocomplete="off">
-      <button class="link" id="cityBtn" data-i18n="set" disabled></button>
-    </form>
-  </div>
-  <p class="foot" id="wxHint"></p>
-
   <div id="moreKids"></div>
   <h2 data-i18n="this_tv"></h2>
   <div class="list">
@@ -413,7 +399,7 @@ let state = null, stateJson = '';
 
 // The language: ?lang=ru in the address, else the one picked under More (kept on the phone), else the
 // first of the phone's preferred languages that has a table, else English. Keys are in KEYS, one array of texts per language.
-const KEYS = ["screensaver", "screensaver_short", "ss_aerial", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "weather", "city_ph", "set", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "hint_aerial", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "wx_clear", "wx_partlycloudy", "wx_cloudy", "wx_fog", "wx_rain", "wx_snow", "wx_thunder", "wx_chosen", "wx_auto_btn", "toast_auto", "wx_guessed", "wx_none", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_city_set", "toast_city_nf", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_weather", "sw_saver_time", "sw_saver_time_sub", "sw_saver_place", "sw_saver_place_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "kids_h", "elders_h", "kids_used", "kids_left", "kids_nolimit", "kids_allowed", "kids_lock_day", "kids_lock_late", "kids_lock_break", "kids_pin_ph", "kids_unlock", "kids_wrong", "kids_need_pin", "kids_locked_foot", "kids_add", "kids_day", "kids_leave_k", "kids_leave_e", "kids_paused", "kids_resume", "kids_min", "kids_hm", "kids_erase", "kids_hr", "kids_both", "kids_off_line", "kids_settings", "kids_no_pin", "kids_pin_foot", "ks_meta", "ks_on", "ks_on_sub", "ks_block", "ks_block_sub", "ks_block_noguard", "ks_time_h", "ks_weekday", "ks_weekend", "ks_minutes", "ks_nolimit", "ks_window", "ks_from", "ks_to", "ks_break", "ks_break_every", "ks_break_len", "ks_time_foot", "ks_apps", "ks_apps_sub", "ks_input", "ks_save", "ks_saved", "ks_invalid", "ks_for", "wx_temp", "ss_sleep", "hint_sleep", "power_off", "power_off_confirm", "power_off_done", "power_off_fail", "icon_more", "icon_more_hint", "icon_more_fail", "icon_search_ph", "icon_search_none", "page_title"];
+const KEYS = ["screensaver", "screensaver_short", "ss_aerial", "ss_photos", "ss_clock", "focus", "focus_high", "focus_standard", "upload_label", "feedback_h", "feedback_hint", "diag_show", "diag_copy", "hint_aerial", "hint_photos", "hint_clock", "g_live", "g_live_sub", "g_daily", "g_daily_sub", "g_photo", "g_builtin", "g_auto", "toast_wallpaper", "aria_delete", "confirm_delete", "tag_source", "aria_rename", "toast_renamed", "toast_name_reset", "toast_rename_fail", "aria_reset_icon", "toast_icon_reset", "focus_hint_standard", "focus_hint_high", "daily_title", "daily_caption", "rotate_title", "rotate_caption", "empty_photos", "add_second", "toast_tv_updated", "sending_n", "toast_added", "toast_no_photos", "toast_send_fail", "toast_set_fail", "toast_sending_icon", "toast_icon_set", "toast_icon_bad", "diag_collecting", "toast_diag_fail", "toast_copied", "toast_copy_manual", "language", "hint_follows", "ss_videos", "hint_videos", "videos_h", "videos_upload", "videos_hint", "videos_empty", "confirm_video_delete", "toast_videos_added", "toast_video_bad", "sending_video", "hint_system", "tab_home", "tab_more", "current_wp", "cancel", "save", "name_ph", "rename_hint", "change_icon", "this_tv", "folder_count", "folder_ph", "inputs_h", "inputs_hint", "rename_hint_app", "was_named", "arrange_hint", "arrange_unready", "hidden_h", "hidden_none", "hidden_locked", "show_app", "hide_app", "to_folder", "new_folder", "out_of_folder", "ungroup", "ungroup_confirm", "folder_hint", "toast_hidden", "toast_shown", "toast_in_folder", "toast_out_folder", "toast_ungrouped", "tab_looks", "looks_title", "show_on_home", "source_device", "source_plain", "source_device_hint", "tv_model", "sw_always", "sw_always_sub", "sw_saver_time", "sw_saver_time_sub", "sw_saver_place", "sw_saver_place_sub", "g_source_sub", "icon_h", "icon_library", "icon_own", "icon_custom", "toast_icon_picked", "drop_hint", "drop_sub", "drop_none", "toast_diag_paste", "kids_h", "elders_h", "kids_used", "kids_left", "kids_nolimit", "kids_allowed", "kids_lock_day", "kids_lock_late", "kids_lock_break", "kids_pin_ph", "kids_unlock", "kids_wrong", "kids_need_pin", "kids_locked_foot", "kids_add", "kids_day", "kids_leave_k", "kids_leave_e", "kids_paused", "kids_resume", "kids_min", "kids_hm", "kids_erase", "kids_hr", "kids_both", "kids_off_line", "kids_settings", "kids_no_pin", "kids_pin_foot", "ks_meta", "ks_on", "ks_on_sub", "ks_block", "ks_block_sub", "ks_block_noguard", "ks_time_h", "ks_weekday", "ks_weekend", "ks_minutes", "ks_nolimit", "ks_window", "ks_from", "ks_to", "ks_break", "ks_break_every", "ks_break_len", "ks_time_foot", "ks_apps", "ks_apps_sub", "ks_input", "ks_save", "ks_saved", "ks_invalid", "ks_for", "ss_sleep", "hint_sleep", "power_off", "power_off_confirm", "power_off_done", "power_off_fail", "icon_more", "icon_more_hint", "icon_more_fail", "icon_search_ph", "icon_search_none", "page_title"];
 const TEXTS = {
  "zh": [
   "屏幕保护程序",
@@ -424,9 +410,6 @@ const TEXTS = {
   "焦点样式",
   "高对比度",
   "标准",
-  "天气",
-  "输入城市，例如 杭州",
-  "设置",
   "添加照片",
   "反馈问题",
   "需要协助排查时，可以复制诊断信息并发送给支持人员。里面是机型、系统版本、桌面接管状态、信号源和 映湾桌面 的日志，不含账号、Wi-Fi 名称、IP 地址和照片。",
@@ -445,18 +428,6 @@ const TEXTS = {
   "已设为电视壁纸",
   "删除",
   "删除这张照片？",
-  "晴",
-  "多云",
-  "阴",
-  "雾",
-  "雨",
-  "雪",
-  "雷雨",
-  "显示 {place} 的天气。",
-  "改回按网络自动定位",
-  "已改回自动定位",
-  "按网络自动定位：{place}。用了代理，或宽带的出口在外地（常见于联通、移动）时会定错，不对的话输入你所在的城市。",
-  "还没有定位到。输入你所在的城市。",
   "信号源",
   "起名字",
   "电视上已改名",
@@ -477,8 +448,6 @@ const TEXTS = {
   "已添加 {n} 张，最后一张已设为壁纸",
   "没有可用的照片",
   "发送失败，请重试",
-  "已设为 {place}",
-  "没有找到「{name}」",
   "设置失败，请重试",
   "正在发送「{label}」的图标…",
   "电视上已更换",
@@ -542,7 +511,6 @@ const TEXTS = {
   "型号",
   "一直播放",
   "按键也不停，背景压暗一点；进入下面的 App 时停下。",
-  "在主屏幕显示天气",
   "屏保显示时间",
   "航拍和照片屏保。时间和地名会不时挪一点位置，避免烧屏。",
   "屏保显示地点",
@@ -611,7 +579,6 @@ const TEXTS = {
   "已保存，电视已更新",
   "保存失败：时段的结束要晚于开始，分钟数在 0–1440 之间；开启时至少选一个 App。",
   "给谁用",
-  "{n}℃",
   "待机",
   "不放屏保，时间到了让电视待机，和按电源键一样。很多电视之后只能用电源键开机。",
   "关闭电视",
@@ -634,9 +601,6 @@ const TEXTS = {
   "Focus Style",
   "High Contrast",
   "Standard",
-  "Weather",
-  "Enter a city, e.g. London",
-  "Set",
   "Add Photos",
   "Report a Problem",
   "For help troubleshooting, copy the diagnostics and share them with support. They include the model, system version, Home takeover status, inputs and CastBay Launcher log, but no accounts, Wi-Fi names, IP addresses or photos.",
@@ -655,18 +619,6 @@ const TEXTS = {
   "Set as the TV wallpaper",
   "Delete",
   "Delete this photo?",
-  "Clear",
-  "Partly cloudy",
-  "Cloudy",
-  "Fog",
-  "Rain",
-  "Snow",
-  "Thunderstorm",
-  "Showing the weather for {place}.",
-  "Go back to locating by network",
-  "Back to locating by network",
-  "Located from the network: {place}. A proxy, or an internet line that exits in another city, throws it off; if it is wrong, enter your city.",
-  "Not located yet. Enter your city.",
   "Input",
   "Rename",
   "Renamed on the TV",
@@ -687,8 +639,6 @@ const TEXTS = {
   "Added {n}; the last one is now the wallpaper",
   "No usable photos",
   "Could not send, try again",
-  "Set to {place}",
-  "Could not find “{name}”",
   "Could not set it, try again",
   "Sending the icon for “{label}”…",
   "Changed on the TV",
@@ -752,7 +702,6 @@ const TEXTS = {
   "Model",
   "Keep playing",
   "Keys do not stop it, and it is shaded a little; it stops when you go down to the apps.",
-  "Weather on Home",
   "Time on the screensaver",
   "Aerial and photo screensavers. The time and place name move a little now and then, so nothing burns in.",
   "Place on the screensaver",
@@ -821,7 +770,6 @@ const TEXTS = {
   "Saved; the TV is updated",
   "Not saved: the hours must end after they start, minutes must be 0–1440, and the mode needs at least one app to be on.",
   "For",
-  "{n}°",
   "Standby",
   "No screensaver: when the time comes, the TV goes to standby, as with its power button. Many TVs then wake only with the power button.",
   "Turn Off the TV",
@@ -844,9 +792,6 @@ const TEXTS = {
   "Стиль фокуса",
   "Высокий контраст",
   "Стандартный",
-  "Погода",
-  "Введите город, например Москва",
-  "Задать",
   "Добавить фото",
   "Сообщить о проблеме",
   "Чтобы получить помощь с диагностикой, скопируйте данные и отправьте их службе поддержки. В них есть модель, версия системы, состояние главного экрана, источники и журнал CastBay Launcher, но нет аккаунтов, названий Wi-Fi, IP-адресов и фотографий.",
@@ -865,18 +810,6 @@ const TEXTS = {
   "Установлено как обои телевизора",
   "Удалить",
   "Удалить это фото?",
-  "Ясно",
-  "Переменная облачность",
-  "Облачно",
-  "Туман",
-  "Дождь",
-  "Снег",
-  "Гроза",
-  "Показана погода для: {place}.",
-  "Вернуться к определению по сети",
-  "Снова определяется по сети",
-  "Определено по сети: {place}. Прокси или выход провайдера в другом городе сбивают определение; если неверно, введите свой город.",
-  "Пока не определено. Введите свой город.",
   "Источник",
   "Переименовать",
   "Переименовано на телевизоре",
@@ -897,8 +830,6 @@ const TEXTS = {
   "Добавлено: {n}; последнее стало обоями",
   "Нет подходящих фото",
   "Не удалось отправить, повторите",
-  "Установлено: {place}",
-  "Не удалось найти «{name}»",
   "Не удалось задать, повторите",
   "Отправка значка для «{label}»…",
   "Изменено на телевизоре",
@@ -962,7 +893,6 @@ const TEXTS = {
   "Модель",
   "Играть всегда",
   "Кнопки не останавливают, фон чуть затемнён; останавливается у приложений ниже.",
-  "Погода на главном экране",
   "Время на заставке",
   "Заставки с аэросъёмкой и фото. Время и название места иногда слегка сдвигаются, чтобы экран не выгорал.",
   "Место на заставке",
@@ -1031,7 +961,6 @@ const TEXTS = {
   "Сохранено, телевизор обновлён",
   "Не сохранено: конец должен быть позже начала, минуты — от 0 до 1440, а для включения нужно хотя бы одно приложение.",
   "Для кого",
-  "{n}°",
   "Сон",
   "Без заставки: по истечении времени телевизор уходит в режим ожидания, как от кнопки питания. Многие телевизоры потом включаются только кнопкой питания.",
   "Выключить телевизор",
@@ -1054,9 +983,6 @@ const TEXTS = {
   "Стиль фокуса",
   "Високий контраст",
   "Стандартний",
-  "Погода",
-  "Введіть місто, наприклад Київ",
-  "Задати",
   "Додати фото",
   "Повідомити про проблему",
   "Щоб отримати допомогу з діагностикою, скопіюйте дані й надішліть їх до служби підтримки. У них є модель, версія системи, стан головного екрана, джерела та журнал CastBay Launcher, але немає облікових записів, назв Wi-Fi, IP-адрес і фотографій.",
@@ -1075,18 +1001,6 @@ const TEXTS = {
   "Встановлено як шпалери телевізора",
   "Видалити",
   "Видалити це фото?",
-  "Ясно",
-  "Мінлива хмарність",
-  "Хмарно",
-  "Туман",
-  "Дощ",
-  "Сніг",
-  "Гроза",
-  "Показано погоду для: {place}.",
-  "Повернутися до визначення за мережею",
-  "Знову визначається за мережею",
-  "Визначено за мережею: {place}. Проксі або вихід провайдера в іншому місті збивають визначення; якщо хибно, введіть своє місто.",
-  "Ще не визначено. Введіть своє місто.",
   "Джерело",
   "Перейменувати",
   "Перейменовано на телевізорі",
@@ -1107,8 +1021,6 @@ const TEXTS = {
   "Додано: {n}; останнє стало шпалерами",
   "Немає придатних фото",
   "Не вдалося надіслати, повторіть",
-  "Встановлено: {place}",
-  "Не вдалося знайти «{name}»",
   "Не вдалося задати, повторіть",
   "Надсилання значка для «{label}»…",
   "Змінено на телевізорі",
@@ -1172,7 +1084,6 @@ const TEXTS = {
   "Модель",
   "Грати завжди",
   "Кнопки не зупиняють, тло трохи затемнене; зупиняється біля застосунків нижче.",
-  "Погода на головному екрані",
   "Час на заставці",
   "Заставки з аерозйомкою і фото. Час і назва місця іноді трохи зсуваються, щоб екран не вигорав.",
   "Місце на заставці",
@@ -1241,7 +1152,6 @@ const TEXTS = {
   "Збережено, телевізор оновлено",
   "Не збережено: кінець має бути пізніше за початок, хвилини — від 0 до 1440, а для ввімкнення потрібен хоча б один застосунок.",
   "Для кого",
-  "{n}°",
   "Сон",
   "Без заставки: коли мине час, телевізор переходить у режим очікування, як від кнопки живлення. Багато телевізорів потім вмикаються лише кнопкою живлення.",
   "Вимкнути телевізор",
@@ -1264,9 +1174,6 @@ const TEXTS = {
   "Фокус стилі",
   "Жоғары контраст",
   "Стандартты",
-  "Ауа райы",
-  "Қаланы енгізіңіз, мысалы Алматы",
-  "Орнату",
   "Фото қосу",
   "Мәселе туралы хабарлау",
   "Мәселені анықтауға көмек алу үшін диагностика деректерін көшіріп, қолдау қызметіне жіберіңіз. Онда модель, жүйе нұсқасы, басты экран күйі, көздер және CastBay Launcher журналы бар, бірақ тіркелгілер, Wi-Fi атаулары, IP мекенжайлары мен фотолар жоқ.",
@@ -1285,18 +1192,6 @@ const TEXTS = {
   "Теледидар түсқағазы етіп орнатылды",
   "Жою",
   "Бұл фотоны жою керек пе?",
-  "Ашық",
-  "Ауыспалы бұлтты",
-  "Бұлтты",
-  "Тұман",
-  "Жаңбыр",
-  "Қар",
-  "Нөсер",
-  "{place} ауа райы көрсетілген.",
-  "Желі бойынша анықтауға оралу",
-  "Қайтадан желі бойынша анықталады",
-  "Желі бойынша анықталды: {place}. Прокси немесе провайдердің басқа қаладағы шығысы қателестіреді; қате болса, қалаңызды енгізіңіз.",
-  "Әлі анықталған жоқ. Қалаңызды енгізіңіз.",
   "Көз",
   "Атын өзгерту",
   "Теледидарда аты өзгертілді",
@@ -1317,8 +1212,6 @@ const TEXTS = {
   "Қосылды: {n}; соңғысы түсқағаз болды",
   "Жарамды фотолар жоқ",
   "Жіберуге болмады, қайталап көріңіз",
-  "Орнатылды: {place}",
-  "«{name}» табылмады",
   "Орнатуға болмады, қайталап көріңіз",
   "«{label}» үшін белгіше жіберілуде…",
   "Теледидарда өзгертілді",
@@ -1382,7 +1275,6 @@ const TEXTS = {
   "Модель",
   "Әрдайым ойнату",
   "Түймелер тоқтатпайды, фон сәл күңгірт; төмендегі қолданбаларда тоқтайды.",
-  "Басты экранда ауа райы",
   "Экран қорғауышта уақыт",
   "Аэрожиын және фото қорғауыштары. Экран күймес үшін уақыт пен орын атауы анда-санда сәл жылжиды.",
   "Экран қорғауышта орын",
@@ -1451,7 +1343,6 @@ const TEXTS = {
   "Сақталды, теледидар жаңартылды",
   "Сақталмады: соңы басынан кеш болуы керек, минуттар 0–1440 аралығында, ал қосу үшін кемінде бір қолданба керек.",
   "Кімге",
-  "{n}°",
   "Ұйқы",
   "Экран сақтағышсыз: уақыт келгенде теледидар қуат түймесін басқандай күту режиміне өтеді. Көп теледидар кейін тек қуат түймесімен қосылады.",
   "Теледидарды өшіру",
@@ -1810,21 +1701,6 @@ window.addEventListener('drop', e => {
   if (videos.length) sendVideos(videos);
 });
 
-/* More tab: weather. */
-const weatherNames = { clear: t('wx_clear'), partlycloudy: t('wx_partlycloudy'), cloudy: t('wx_cloudy'), fog: t('wx_fog'), rain: t('wx_rain'), snow: t('wx_snow'), thunder: t('wx_thunder') };
-function renderMore() {
-  $('#swWeather').checked = state.showWeather !== false;
-  const w = state.weather || {};
-  $('#wxNow').textContent = w.celsius !== undefined ? `${t('wx_temp', { n: w.celsius })} ${weatherNames[w.kind] || ''}` : '—';
-  $('#wxPlace').textContent = w.place || '';
-  const hint = $('#wxHint'); hint.replaceChildren();
-  if (w.chosen) {
-    hint.append(t('wx_chosen', { place: w.place }) + ' ');
-    const b = el('button', 'link', t('wx_auto_btn'));
-    b.onclick = async () => { try { take(await api('api/weather/auto', {})); toast(t('toast_auto')); } catch (e) { toast(t('toast_set_fail')); } };
-    hint.append(b);
-  } else hint.textContent = w.place ? t('wx_guessed', { place: w.place }) : t('wx_none');
-}
 function renderInputs() {
   const inputs = state.inputs || [];
   $('#inputsBox').hidden = !inputs.length || arrView !== null;
@@ -1856,19 +1732,7 @@ async function setting(sw) {
   } catch (e) { sw.checked = !on; toast(t('toast_set_fail')); }
   sw.disabled = false;
 }
-$('#swWeather').onchange = () => setting($('#swWeather'));
-$('#city').oninput = () => $('#cityBtn').disabled = !$('#city').value.trim();
-$('#cityForm').onsubmit = async e => {
-  e.preventDefault();
-  const name = $('#city').value.trim(); if (!name) return;
-  const btn = $('#cityBtn'); btn.disabled = true; $('#city').blur();
-  try {
-    const next = await api('api/weather/city', { name }); take(next);
-    toast(next.found ? t('toast_city_set', { place: next.weather.place }) : t('toast_city_nf', { name }));
-    if (next.found) $('#city').value = '';
-  } catch (err) { toast(t('toast_set_fail')); }
-  btn.disabled = !$('#city').value.trim();
-};
+
 
 let iconFor = null;
 $('#iconFile').onchange = async e => {
@@ -2538,7 +2402,6 @@ function render() {
   renderKids();
   renderWallpapers();
   renderScreensaver();
-  renderMore();
   renderInputs();
   renderArrange(false);
 }

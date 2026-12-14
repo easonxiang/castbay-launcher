@@ -30,7 +30,7 @@ import org.json.JSONObject
  *   adb shell dumpsys activity app.orchard.tv/.MainActivity report
  * which tools/report.sh adds to what only a shell can read.
  *
- * Nothing personal: no account, serial number, Wi-Fi name, address, phone page token, weather city
+ * Nothing personal: no account, serial number, Wi-Fi name, address, phone page token
  * or list of installed apps (only whether the packages Aerial treats specially are there). Log lines
  * have addresses masked, since a film URL or a peer can turn up in them.
  */
@@ -48,7 +48,7 @@ object Diagnostics {
         "com.dangbeimarket",
     )
 
-    // AerialDiag is in DiagLog already; AerialWeather names the city.
+    // AerialDiag is in DiagLog already.
     private val LOG_TAGS = listOf("AerialGuard", "AerialUpdates", "AerialStream", "AerialWallpaper", "AerialKonkaSources", "AndroidRuntime")
 
     /**
@@ -149,9 +149,8 @@ object Diagnostics {
         runCatching { app.orchard.tv.wallpaper.AerialStream.usage(context) }.getOrNull()?.let { (used, limit) ->
             appendLine("Aerials     quality=${AerialSettings.aerialQuality.key} films=${app.orchard.tv.wallpaper.AerialSet.films(context).joinToString(",") { it.id.take(8) }} cache=${used / 1_048_576}/${limit / 1_048_576} MB")
         }
-        appendLine("            wallpaper=${app.orchard.tv.wallpaper.Wallpapers.selectedId.substringBefore('/')} always_moves=${AerialSettings.wallpaperAlwaysMoves} quality=${AerialSettings.aerialQuality.key} weather=${AerialSettings.showWeather} saver_clock=${AerialSettings.screensaverClock} saver_caption=${AerialSettings.screensaverCaption}")
+        appendLine("            wallpaper=${app.orchard.tv.wallpaper.Wallpapers.selectedId.substringBefore('/')} always_moves=${AerialSettings.wallpaperAlwaysMoves} quality=${AerialSettings.aerialQuality.key} saver_clock=${AerialSettings.screensaverClock} saver_caption=${AerialSettings.screensaverCaption}")
         runCatching { app.orchard.tv.ui.home.filmGlassReport(context) }.getOrNull()?.let { appendLine("            film glass $it") }
-        runCatching { app.orchard.tv.weather.Weather.diagnostics() }.getOrNull()?.let { appendLine("Weather     $it") }
         appendLine("```")
 
         appendLine()

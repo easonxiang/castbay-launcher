@@ -116,9 +116,6 @@ import app.orchard.tv.wallpaper.Wallpapers
 import app.orchard.tv.ui.theme.Palette
 import app.orchard.tv.ui.theme.Type
 import app.orchard.tv.ui.components.diagLayer
-import app.orchard.tv.weather.Weather
-import app.orchard.tv.weather.WeatherKind
-import app.orchard.tv.weather.WeatherNow
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -634,8 +631,7 @@ private fun darkened(src: ImageBitmap, alpha: Float): ImageBitmap {
 
 /**
  * The large clock, as on the lock screen: the date (in Chinese, with the lunar one) over the time
- * in heavy digits, and under it the weather, the city it is for (issue #59) and today's high and
- * low. Left or right, the three lines share one edge, the tiles' edge. Each line's box is its
+ * in heavy digits. Left or right, both lines share one edge, the tiles' edge. Each line's box is its
  * capitals' height ([capBox]), so the gaps between them are the gaps a reader sees. A soft shadow
  * keeps them readable on bright photos. The clock screensaver shows the same.
  */
@@ -644,16 +640,16 @@ fun ShelfClock(
     now: LocalDateTime,
     modifier: Modifier = Modifier,
     alignEnd: Boolean = false,
-    /** How far the time has moved to the screensaver's place ([toSaverClock]); the date and weather go. */
+    /** How far the time has moved to the screensaver's place ([toSaverClock]); the date goes. */
     toSaver: () -> Float = { 0f },
     /** The screensaver is up over Home, carrying this clock: it wanders as the screensaver's does. */
     saving: Boolean = false,
-    /** The screensaver is carrying Home's wallpaper on: the date and weather go before the time moves. */
+    /** The screensaver is carrying Home's wallpaper on: the date goes before the time moves. */
     away: Boolean = false,
 ) {
     val drift = heldDrift(saving, now)
     val shadow = Shadow(Color.Black.copy(alpha = 0.28f), Offset(0f, 2f), blurRadius = 18f)
-    // The Chinese calendar's date and the weather's details in white too, only lighter in weight:
+    // The Chinese calendar's date in white too, only lighter in weight:
     // dimmed, they faded into an unshaded film (the owner, Xiaomi MiTV-MFTR0).
     val second = SpanStyle(fontWeight = FontWeight.W500)
     // Gone in the first 400 ms, while the time has barely set off (its 2 s ease-in-out). Fading
@@ -696,23 +692,6 @@ fun ShelfClock(
                 .then(if (softDigits) Modifier.softwareText({ timeLayout }, toSaver) else Modifier),
             onTextLayout = { timeLayout = it },
         )
-        val atMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        Weather.shown(atMs)?.takeIf { AerialSettings.showWeather }?.let { w ->
-            val place = Weather.place?.takeIf { it.length <= 12 }
-            val range = if (w.high != null && w.low != null) stringResource(R.string.weather_high_low, w.high, w.low) else null
-            val age = Weather.hoursOld(w, atMs)?.let { stringResource(R.string.weather_hours_ago, it) }
-            val detail = listOfNotNull(place, stringResource(conditionName(w.kind)), range, age).joinToString(" · ")
-            Row(aside.padding(top = 18.dp).capBox(Type.ClockDetail.fontSize), verticalAlignment = Alignment.CenterVertically) {
-                GlyphIcon(glyphFor(w), Color.White, 18.dp, Modifier.padding(end = 7.dp))
-                BasicText(
-                    buildAnnotatedString {
-                        append(stringResource(R.string.weather_temperature, w.celsius))
-                        withStyle(second) { append("  $detail") }
-                    },
-                    style = Type.ClockDetail.copy(shadow = shadow),
-                )
-            }
-        }
     }
 }
 
@@ -803,18 +782,8 @@ private fun Modifier.capBox(fontSize: TextUnit) = layout { measurable, constrain
     layout(p.width, baseline - top) { p.place(0, -top) }
 }
 
-private fun conditionName(kind: WeatherKind): Int = when (kind) {
-    WeatherKind.Clear -> R.string.weather_clear
-    WeatherKind.PartlyCloudy -> R.string.weather_partly_cloudy
-    WeatherKind.Cloudy -> R.string.weather_cloudy
-    WeatherKind.Fog -> R.string.weather_fog
-    WeatherKind.Rain -> R.string.weather_rain
-    WeatherKind.Snow -> R.string.weather_snow
-    WeatherKind.Thunder -> R.string.weather_thunder
-}
-
 /**
- * The small clock: the time and the weather in one quiet line in the top left, level with the status
+ * The small clock: the time in the top left, level with the status
  * pill, so the wallpaper keeps the rest of the screen. A soft shadow keeps it readable on photos.
  * No date: tried for issue #104, the owner found the line too busy (2026-11-08).
  */
@@ -823,34 +792,12 @@ fun CornerClock(now: LocalDateTime, modifier: Modifier = Modifier, toSaver: () -
     val drift = heldDrift(saving, now)
     val dim = Color.White.copy(alpha = 0.92f)
     val shadow = Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 8f)
-    // The weather goes as the time moves to the screensaver's place.
-    val aside = Modifier.graphicsLayer {
-        alpha = 1f - (toSaver() * 2.5f).coerceIn(0f, 1f)
-        compositingStrategy = CompositingStrategy.ModulateAlpha
-    }
     Row(modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
         BasicText(
             timeText(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
             modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
         )
-        val atMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        Weather.shown(atMs)?.takeIf { AerialSettings.showWeather }?.let { w ->
-            GlyphIcon(glyphFor(w), dim, 18.dp, aside.padding(start = 16.dp, end = 6.dp))
-            val place = Weather.place?.takeIf { it.length <= 12 }
-            val age = Weather.hoursOld(w, atMs)?.let { " · " + stringResource(R.string.weather_hours_ago, it) }.orEmpty()
-            BasicText(listOfNotNull(place, stringResource(R.string.weather_temperature, w.celsius)).joinToString(" ") + age, style = Type.Headline.copy(color = dim, shadow = shadow), modifier = aside)
-        }
     }
-}
-
-private fun glyphFor(w: WeatherNow): Glyph = when (w.kind) {
-    WeatherKind.Clear -> if (w.day) Glyph.Sun else Glyph.Moon
-    WeatherKind.PartlyCloudy -> if (w.day) Glyph.CloudSun else Glyph.Cloud
-    WeatherKind.Cloudy -> Glyph.Cloud
-    WeatherKind.Fog -> Glyph.CloudFog
-    WeatherKind.Rain -> Glyph.CloudRain
-    WeatherKind.Snow -> Glyph.CloudSnow
-    WeatherKind.Thunder -> Glyph.CloudBolt
 }
 
 /** "VPN" in a thin frame beside the network glyph while a VPN is up, as iOS's status bar has it (issue #809). */

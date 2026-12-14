@@ -129,8 +129,6 @@ import app.orchard.tv.system.SystemScreensaver
 import app.orchard.tv.wallpaper.Wallpaper
 import app.orchard.tv.wallpaper.WallpaperKind
 import app.orchard.tv.wallpaper.Wallpapers
-import app.orchard.tv.weather.Weather
-import app.orchard.tv.weather.WeatherKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -539,17 +537,6 @@ fun WallpaperSheet(
                                 onBoundaryKey = handleSectionBoundaryKey,
                             )
                         }
-                        SettingsSection.Weather -> Group(leftTarget = sectionFocus) { note ->
-                            Choices(
-                                R.string.wp_weather, null, note,
-                                listOf(true to R.string.st_on, false to R.string.st_off),
-                                AerialSettings.showWeather, AerialSettings::chooseShowWeather, first = true, leftTarget = sectionFocus,
-                                firstFocusRequester = firstFocus, lastFocusRequester = lastFocus,
-                                sectionFirst = true, sectionLast = true, onBoundaryFocus = markBoundary,
-                                onBoundaryKey = handleSectionBoundaryKey,
-                            )
-                            SettingRow(R.string.wp_weather_city, null, note) { WeatherValue() }
-                        }
                         SettingsSection.Parental -> Group(stringResource(R.string.st_pin_hint), leftTarget = sectionFocus) { note ->
                             SettingRow(R.string.st_pin, null, note, first = true) { PinChoice(onPin, sectionFocus, firstFocus, markBoundary, handleSectionBoundaryKey) }
                             SettingRow(R.string.st_kids, stringResource(R.string.st_kids_hint), note) {
@@ -887,7 +874,6 @@ private enum class SettingsSection(val title: Int) {
     Wallpaper(R.string.wp_wallpaper),
     Home(R.string.st_home_layout),
     Screensaver(R.string.wp_screensaver),
-    Weather(R.string.wp_weather),
     Parental(R.string.settings_parental),
     Phone(R.string.settings_phone_control),
     About(R.string.settings_about),
@@ -1310,33 +1296,6 @@ private fun PinChoice(
                 if (AerialSettings.pinSet != on) onPin(on)
             }
         }
-    }
-}
-
-/** Where the weather is for and what it is now. The city is set on the phone page. */
-@Composable
-private fun WeatherValue() {
-    val w = Weather.now
-    val place = Weather.place
-    val kind = w?.let {
-        stringResource(
-            when (it.kind) {
-                WeatherKind.Clear -> R.string.wx_clear
-                WeatherKind.PartlyCloudy -> R.string.wx_partly_cloudy
-                WeatherKind.Cloudy -> R.string.wx_cloudy
-                WeatherKind.Fog -> R.string.wx_fog
-                WeatherKind.Rain -> R.string.wx_rain
-                WeatherKind.Snow -> R.string.wx_snow
-                WeatherKind.Thunder -> R.string.wx_thunder
-            },
-        )
-    }
-    if (w != null) {
-        BasicText(
-            listOfNotNull(place, stringResource(R.string.weather_temperature, w.celsius) + " $kind").joinToString(" · "),
-            style = Type.Body.copy(color = Palette.SecondaryLabel),
-            modifier = Modifier.padding(end = 8.dp),
-        )
     }
 }
 

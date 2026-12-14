@@ -29,8 +29,8 @@ object FontWarmup {
                     InterText to FontWeight.W500, InterText to FontWeight.W600,
                     InterDisplay to FontWeight.W500, InterDisplay to FontWeight.W600,
                 ).mapNotNull { (family, weight) -> resolver.resolve(family, weight).value as? Typeface }
-                // Shaping a line with Latin, digits and CJK loads the fallback fonts Home's names,
-                // clock and weather need.
+                // Shaping a line with Latin, digits and CJK loads the fallback fonts Home's names
+                // and clock need.
                 val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { textSize = 28f }
                 for (face in faces.ifEmpty { listOf(Typeface.DEFAULT) }) {
                     paint.typeface = face
@@ -40,5 +40,5 @@ object FontWarmup {
         }
     }
 
-    private const val SAMPLE = "Aerial 0123456789:° 设置天气相册应用 Настройки"
+    private const val SAMPLE = "Aerial 0123456789 设置相册应用 Настройки"
 }

@@ -28,7 +28,6 @@ import android.os.SystemClock
 import app.orchard.tv.system.Diagnostics
 import app.orchard.tv.system.currentNetwork
 import app.orchard.tv.settings.FocusStyle
-import app.orchard.tv.weather.Weather
 import androidx.core.graphics.createBitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -47,7 +46,7 @@ import java.security.SecureRandom
 
 /**
  * The page a phone opens after scanning the TV's QR code: choose a wallpaper and the screensaver,
- * send photos, give an app's tile a picture of one's own, and name the weather's city. Choosing
+ * send photos and give an app's tile a picture of one's own. Choosing
  * pictures or typing a place with a remote is slow; with a phone it is not.
  *
  * It listens on the local network while Aerial runs (see [listen]), and every address carries a
@@ -114,7 +113,6 @@ class PhoneServer private constructor(private val context: Context, private val 
                     val on = f["on"] == "1"
                     val known = when (f["key"]) {
                         "wallpaperAlwaysMoves" -> { onMain { AerialSettings.chooseWallpaperAlwaysMoves(on) }; true }
-                        "showWeather" -> { onMain { AerialSettings.chooseShowWeather(on) }; true }
                         "screensaverClock" -> { onMain { AerialSettings.chooseScreensaverClock(on) }; true }
                         "screensaverCaption" -> { onMain { AerialSettings.chooseScreensaverCaption(on) }; true }
                         else -> false
@@ -225,15 +223,6 @@ class PhoneServer private constructor(private val context: Context, private val 
                     if (installed(pkg)) { CustomIcons.clear(pkg); onMain { CustomIcons.changed() } }
                     json(state())
                 }
-                session.method == Method.POST && path == "/api/weather/city" -> {
-                    val name = form(session)["name"].orEmpty()
-                    val found = name.isNotBlank() && runBlocking(Dispatchers.Main) { Weather.choose(name) }
-                    json(state().put("found", found))
-                }
-                session.method == Method.POST && path == "/api/weather/auto" -> {
-                    onMain { Weather.useNetworkLocation() }
-                    json(state())
-                }
                 else -> text(Response.Status.NOT_FOUND, "Not found")
             }
         }.getOrElse {
@@ -265,7 +254,6 @@ class PhoneServer private constructor(private val context: Context, private val 
             .put("focusStyle", AerialSettings.focusStyle.key)
             .put("kids", kidsState())
             .put("wallpaperAlwaysMoves", AerialSettings.wallpaperAlwaysMoves)
-            .put("showWeather", AerialSettings.showWeather)
             .put("screensaverClock", AerialSettings.screensaverClock)
             .put("screensaverCaption", AerialSettings.screensaverCaption)
             .put("wallpapers", list)
@@ -312,11 +300,6 @@ class PhoneServer private constructor(private val context: Context, private val 
                     val f = e.folder ?: return@forEach
                     put(JSONObject().put("id", f.id).put("key", e.key).put("name", f.name).put("count", f.apps.size).put("stamp", e.art.hashCode()))
                 }
-            })
-            .put("weather", JSONObject().apply {
-                put("place", Weather.place ?: "")
-                put("chosen", Weather.chosen)
-                Weather.now?.let { put("celsius", it.celsius); put("kind", it.kind.name.lowercase()); put("day", it.day) }
             })
     }
 

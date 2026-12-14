@@ -415,7 +415,7 @@ private fun MainPage(
                 onClick = { Restricted.start(); vm.overlay = Overlay.None },
             )
         }
-        // How Home looks (wallpaper, screensaver, focus style, hidden apps, weather) lives in one place.
+        // How Home looks (wallpaper, screensaver, focus style, hidden apps) lives in one place.
         MenuRow(
             Glyph.Photo,
             stringResource(R.string.cc_personalize),
