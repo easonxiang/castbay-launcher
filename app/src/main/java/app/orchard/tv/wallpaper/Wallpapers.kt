@@ -123,7 +123,7 @@ object Wallpapers {
     private val thumbs = HashMap<String, Bitmap>()
 
     var items by mutableStateOf<List<Wallpaper>>(emptyList()); private set
-    var selectedId by mutableStateOf(LATEST_DAILY); private set
+    var selectedId by mutableStateOf(if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) LATEST_DAILY else DEFAULT_FALLBACK); private set
     /** The screensaver the owner chose; null while it follows the wallpaper ([screensaver]). */
     private var chosenScreensaver by mutableStateOf<ScreensaverMode?>(ScreensaverMode.Aerial)
 
@@ -133,11 +133,11 @@ object Wallpapers {
      * from that picture.
      */
     val screensaver: ScreensaverMode
-        get() = chosenScreensaver ?: when {
+        get() = (chosenScreensaver ?: when {
             isVideo(selectedId) -> ScreensaverMode.Videos
             selectedId == LIVE || selectedId == AUTO || isSource(selectedId) -> ScreensaverMode.Aerial
             else -> ScreensaverMode.Photos
-        }
+        }).let { if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && it == ScreensaverMode.Aerial) ScreensaverMode.Photos else it }
 
     /** A wallpaper that moves behind Home (aerial films, the owner's videos), with a frame as its picture. */
     fun moves(id: String = selectedId) = id == LIVE || isVideo(id)
@@ -210,7 +210,8 @@ object Wallpapers {
         started = true
         app = context.applicationContext
         measure(context).let { (w, h) -> screenW = w; screenH = h }
-        selectedId = (prefs.getString("selected", LATEST_DAILY) ?: LATEST_DAILY)
+        val savedSelection = prefs.getString("selected", if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) LATEST_DAILY else DEFAULT_FALLBACK) ?: DEFAULT_FALLBACK
+        selectedId = (if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && (savedSelection == LIVE || savedSelection.startsWith("daily:"))) DEFAULT_FALLBACK else savedSelection)
             // A built-in wallpaper from before the Mac-style set: its nearest one now.
             .let { if (it.startsWith("grad:")) "grad:" + Gradients.currentKey(it.removePrefix("grad:")) else it }
         chosenScreensaver = when (val key = prefs.getString("screensaver", null)) {
@@ -222,7 +223,7 @@ object Wallpapers {
         rebuildList()
         loadBaked()
         rebuildBackdrop()
-        scope.launch { refreshDaily() }
+        if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) scope.launch { refreshDaily() }
         scope.launch(Dispatchers.IO) { clearStaleUploads() }
         // Installs from before 1.42 have a baked picture but no copy yet.
         scope.launch(Dispatchers.IO) { keepForLockedBoot() }
@@ -288,14 +289,16 @@ object Wallpapers {
         if (screensaver != ScreensaverMode.Photos || moves() || isSource() || selectedId == AUTO) null else resolve()
 
     fun chooseScreensaver(mode: ScreensaverMode) {
-        chosenScreensaver = mode
-        prefs.edit { putString("screensaver", mode.key) }
+        val supported = if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && mode == ScreensaverMode.Aerial) ScreensaverMode.Photos else mode
+        chosenScreensaver = supported
+        prefs.edit { putString("screensaver", supported.key) }
         GuardSetup.screensaverModeChanged(app)
     }
 
     /** The concrete wallpaper the selection points at today. */
     fun resolve(id: String = selectedId): Wallpaper? = when (id) {
         LATEST_DAILY -> items.firstOrNull { it.kind == WallpaperKind.Daily }
+            ?: if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) items.firstOrNull { it.id == DEFAULT_FALLBACK } else null
         ROTATE_PHOTOS -> items.filter { it.kind == WallpaperKind.Photo }.sortedBy { it.id }.let { photos ->
             if (photos.isEmpty()) resolve(LATEST_DAILY) else photos[Math.floorMod(photoSlot(), photos.size)]
         }
@@ -502,6 +505,7 @@ object Wallpapers {
         if (selectedId == AUTO) return
         runCatching {
             val key = File(bakedDir, "key").takeIf { it.exists() }?.readText() ?: return
+            if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && key != resolve()?.let(::bakedKey)) return
             val home = BitmapFactory.decodeFile(File(bakedDir, "home.jpg").path) ?: return
             val frost = BitmapFactory.decodeFile(File(bakedDir, "frost.png").path) ?: return
             if (home.width != screenW || home.height != screenH) return
@@ -532,7 +536,7 @@ object Wallpapers {
      * in "Follow App", which has no picture of its own.
      */
     fun lockedBootBackdrop(context: Context): File? =
-        if (Build.VERSION.SDK_INT >= 24) File(context.createDeviceProtectedStorageContext().filesDir, "boot-backdrop.jpg") else null
+        if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && Build.VERSION.SDK_INT >= 24) File(context.createDeviceProtectedStorageContext().filesDir, "boot-backdrop.jpg") else null
 
     private fun keepForLockedBoot() {
         val copy = lockedBootBackdrop(app) ?: return
@@ -720,7 +724,7 @@ object Wallpapers {
             prefs.edit { remove("video_film").remove("video_at") }
         }
         // The chosen one deleted: the others in turn, if any are left.
-        if (isVideo() && items.none { it.id == selectedId }) select(if (items.any { it.id == VIDEOS }) VIDEOS else LATEST_DAILY)
+        if (isVideo() && items.none { it.id == selectedId }) select(if (items.any { it.id == VIDEOS }) VIDEOS else if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) LATEST_DAILY else DEFAULT_FALLBACK)
         else if (isVideo()) rebuildBackdrop()
     }
 
@@ -821,7 +825,7 @@ object Wallpapers {
     }
 
     private fun rebuildList() {
-        val daily = readDailyIndex().map { Wallpaper("daily:${it.first}", WallpaperKind.Daily, it.second, it.third) }
+        val daily = if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) readDailyIndex().map { Wallpaper("daily:${it.first}", WallpaperKind.Daily, it.second, it.third) } else emptyList()
         val builtins = Gradients.presets.map { Wallpaper("grad:${it.key}", WallpaperKind.Builtin, app.getString(it.nameRes)) }
         val photos = (photoDir.listFiles { f -> f.extension == "jpg" } ?: emptyArray())
             .sortedByDescending { it.lastModified() }
@@ -834,7 +838,7 @@ object Wallpapers {
             listOf(Wallpaper(VIDEOS, WallpaperKind.Video, app.getString(R.string.wallpaper_my_videos_turn))) +
                 films.map { Wallpaper(VIDEO_PREFIX + it.id, WallpaperKind.Video, it.name.substringBeforeLast('.').ifBlank { it.name }) }
         val inputs = sources.map { (id, name) -> Wallpaper(SOURCE_PREFIX + id, WallpaperKind.Source, name) }
-        items = listOf(live) + videos + daily + builtins + photos + auto + inputs
+        items = (if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) listOf(live) else emptyList()) + videos + daily + builtins + photos + auto + inputs
     }
 
     // ---- daily photos ----
@@ -859,7 +863,7 @@ object Wallpapers {
      * else a few minutes later (issue #129).
      */
     fun refreshDailyIfStale(networkCameUp: Boolean = false) {
-        if (!started) return
+        if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED || !started) return
         val since = System.currentTimeMillis() - lastDailyRefresh
         // A clock set back (a TV that booted ahead of the time) makes since negative: due as well.
         val due = since < 0 || since >= 6 * 60 * 60 * 1000L ||
@@ -894,7 +898,9 @@ object Wallpapers {
         }
     }
 
-    suspend fun refreshDaily() = io.withLock {
+    suspend fun refreshDaily() {
+        if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) return
+        io.withLock {
         lastDailyRefresh = System.currentTimeMillis()
         val added = withContext(Dispatchers.IO) {
             runCatching {
@@ -941,6 +947,7 @@ object Wallpapers {
             synchronized(thumbs) { thumbs.remove(LATEST_DAILY) }
             rebuildList()
             if (selectedId.startsWith("daily:")) rebuildBackdrop()
+        }
         }
     }
 

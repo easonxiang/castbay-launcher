@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
     /** Midnight, or the clock set at boot: a new daily photo, and the next of the rotating ones. */
     private val dayReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            Wallpapers.refreshDailyIfStale()
+            if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) Wallpapers.refreshDailyIfStale()
             Wallpapers.rotateIfDue()
         }
     }
@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = runOnUiThread {
             vm.refreshNetwork()
-            Wallpapers.refreshDailyIfStale(networkCameUp = true)
+            if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) Wallpapers.refreshDailyIfStale(networkCameUp = true)
             Updates.checkIfStale(networkCameUp = true)
         }
         override fun onLost(network: Network) = runOnUiThread { vm.refreshNetwork() }
@@ -1060,7 +1060,7 @@ class MainActivity : ComponentActivity() {
         // for nothing (measured 100-380 ms, main thread held 204 ms at times), and on a cold start
         // it cancelled the load init() had begun and ran it again. On this TCL the guard brings
         // Aerial back several times a minute, so each bounce cost a full rebuild.
-        Wallpapers.refreshDailyIfStale()
+        if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) Wallpapers.refreshDailyIfStale()
         Wallpapers.rotateIfDue()
         Updates.checkIfStale()
     }
@@ -1082,8 +1082,10 @@ class MainActivity : ComponentActivity() {
         vm.resumed = true
         // Where a screen-on broadcast was missed: the screen's own state.
         vm.screenOff = getSystemService<PowerManager>()?.isInteractive == false
-        lifecycleScope.launch(Dispatchers.IO) { Telemetry.reportOnHome(this@MainActivity) }
-        lifecycleScope.launch(Dispatchers.IO) { Telemetry.uploadPendingCrash(this@MainActivity) }
+        if (BuildConfig.TELEMETRY_ENABLED) {
+            lifecycleScope.launch(Dispatchers.IO) { Telemetry.reportOnHome(this@MainActivity) }
+            lifecycleScope.launch(Dispatchers.IO) { Telemetry.uploadPendingCrash(this@MainActivity) }
+        }
         CecSwitch.register(this)
         if (!minuteReceiverOn) {
             // TIME_TICK is a protected system broadcast; it is only delivered to registered receivers.

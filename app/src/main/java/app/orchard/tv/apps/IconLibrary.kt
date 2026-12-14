@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import app.orchard.tv.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -240,13 +241,19 @@ object IconLibrary {
 
     /** The apps' names in the index ({"<package>": {"zh": …, "en": …, "also": …}}), empty when it has none. */
     internal fun names(text: String?): JSONObject =
-        runCatching { JSONObject(text ?: return JSONObject()).optJSONObject("names") }.getOrNull() ?: JSONObject()
+        runCatching {
+            val all = JSONObject(text ?: return JSONObject()).optJSONObject("names") ?: return JSONObject()
+            if (!BuildConfig.MIT_ICON_SOURCES_ONLY) return all
+            val packages = read(text, BuildConfig.MIT_ICON_SOURCES_ONLY)?.first?.keys.orEmpty()
+            JSONObject().apply { packages.forEach { pkg -> all.optJSONObject(pkg)?.let { put(pkg, it) } } }
+        }.getOrNull() ?: JSONObject()
 
     /** The index's pictures and credits; null when [text] is not an index. */
     @androidx.annotation.VisibleForTesting
-    internal fun read(text: String?): Pair<Map<String, List<Choice>>, JSONObject>? = runCatching {
+    internal fun read(text: String?, mitOnly: Boolean = BuildConfig.MIT_ICON_SOURCES_ONLY): Pair<Map<String, List<Choice>>, JSONObject>? = runCatching {
         val root = JSONObject(text ?: return null)
         val sets = root.optJSONObject("choices")
+        if (mitOnly && sets == null) return null
         val icons = root.getJSONObject("icons")
         val map = buildMap {
             if (sets != null) {
@@ -255,8 +262,10 @@ object IconLibrary {
                     val list = sets.getJSONArray(pkg)
                     val choices = (0 until list.length()).mapNotNull { i ->
                         val o = list.getJSONObject(i)
+                        val source = o.optString("by")
+                        if (mitOnly && source !in MIT_ICON_SOURCES) return@mapNotNull null
                         val path = o.optString("p")
-                        Choice(o.optString("id"), path, o.optString("by")).takeIf { safe(path) && it.id.isNotEmpty() }
+                        Choice(o.optString("id"), path, source).takeIf { safe(path) && it.id.isNotEmpty() }
                     }
                     if (choices.isNotEmpty()) put(pkg, choices)
                 }
@@ -267,8 +276,14 @@ object IconLibrary {
                 }
             }
         }
-        map to (root.optJSONObject("credits") ?: JSONObject())
+        val credits = root.optJSONObject("credits") ?: JSONObject()
+        val filteredCredits = if (!mitOnly) credits else JSONObject().apply {
+            MIT_ICON_SOURCES.forEach { source -> credits.optJSONObject(source)?.let { put(source, it) } }
+        }
+        map to filteredCredits
     }.getOrNull()
+
+    private val MIT_ICON_SOURCES = setOf("le5inioo", "aerial")
 
     /** A path on the site under p/, with a plain file name. */
     private fun safe(path: String): Boolean = path.startsWith("p/") && path.removePrefix("p/").let { n ->

@@ -115,7 +115,23 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Public-repository CI runs domestic unit tests and both release variants.
+      # Public-repository CI runs domestic unit tests and all three release variants.
       # Keep lint vital analysis excluded until the local lint toolchain issue is fixed.
       - name: Test and build Android release variants
-        run: ./gradlew testDomesticDebugUnitTest assembleDomesticRelease assemblePlayRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
+        run: ./gradlew testDomesticDebugUnitTest assembleDomesticRelease assemblePlayRelease assembleFdroidRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease -x lintVitalAnalyzeFdroidRelease
+
+      - name: Verify F-Droid release excludes proprietary services
+        shell: bash
+        run: |
+          apk=app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
+          test -f "$apk"
+          if unzip -Z1 "$apk" | grep -Eq '^assets/aerials\.json$'; then
+            echo "Apple aerial catalogue is present in the F-Droid APK" >&2
+            exit 1
+          fi
+          dex=$(mktemp)
+          while IFS= read -r entry; do unzip -p "$apk" "$entry" >> "$dex"; done < <(unzip -Z1 "$apk" | grep -E '^classes[0-9]*\.dex$')
+          if LC_ALL=C grep -aE 'cn\.bing\.com|sylvan\.apple\.com|cast\.weenas\.com|api/launcher/(telemetry|logs)|/download/version\.txt' "$dex"; then
+            echo "A proprietary service endpoint is present in the F-Droid APK" >&2
+            exit 1
+          fi
