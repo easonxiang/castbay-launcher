@@ -115,7 +115,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Everyday CI is a fast compile gate only: debug builds (no R8, no
-      # tests). The full release check runs in release.yml on v* tags.
-      - name: Build app (debug)
-        run: ./gradlew assembleDebug
+      # Public-repository CI runs domestic unit tests and both release variants.
+      # Keep lint vital analysis excluded until the local lint toolchain issue is fixed.
+      - name: Test and build Android release variants
+        run: ./gradlew testDomesticDebugUnitTest assembleDomesticRelease assemblePlayRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease
