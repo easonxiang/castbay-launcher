@@ -754,42 +754,6 @@ fun HomeScreen(
                     .fillMaxSize()
                     .offset { IntOffset(0, -scroll.value.roundToInt()) },
             ) {
-                val clockRight = AerialSettings.clockRight
-                // The clock stands over the top row while the wallpaper keeps the rest of the screen.
-                if (AerialSettings.largeClock) {
-                    ShelfClock(
-                        now = now,
-                        alignEnd = clockRight,
-                        modifier = Modifier
-                            .diagLayer("clock")
-                            .align(if (clockRight) Alignment.TopEnd else Alignment.TopStart)
-                            .padding(horizontal = metrics.margin)
-                            .padding(top = metrics.clockY)
-                            // No offscreen buffer while it fades: it would be the clock's capBox, and the
-                            // Chinese, the icon and the shadows above and below it were cut off (#727).
-                            .graphicsLayer {
-                                alpha = 1f - (scroll.value / collapsePx * 1.6f).coerceIn(0f, 1f)
-                                compositingStrategy = CompositingStrategy.ModulateAlpha
-                            },
-                        toSaver = { clockToSaver.value },
-                        saving = vm.screensaverVisible,
-                        away = carrying,
-                    )
-                } else if (!clockRight) {
-                    CornerClock(
-                        now = now,
-                        modifier = Modifier
-                            .diagLayer("clock")
-                            .padding(start = metrics.margin, top = 28.dp)
-                            .graphicsLayer {
-                                alpha = 1f - (scroll.value / collapsePx * 1.6f).coerceIn(0f, 1f)
-                                compositingStrategy = CompositingStrategy.ModulateAlpha
-                            },
-                        toSaver = { toSaver.value },
-                        saving = vm.screensaverVisible,
-                    )
-                }
-
                 // The rows below the shelf stay out of sight until Home scrolls to them: in one row
                 // unless set to peek; in two rows always, as the second row already shows there are more.
                 val hiddenFrom = when {
@@ -872,14 +836,41 @@ fun HomeScreen(
                     }
                 }
             }
+
+            // Keep the clock fixed while the app grid scrolls into view. GridMetrics.restY leaves
+            // room below it, so expanding the icons never moves the time into the status pill.
+            val clockRight = AerialSettings.clockRight
+            if (AerialSettings.largeClock) {
+                ShelfClock(
+                    now = now,
+                    alignEnd = clockRight,
+                    modifier = Modifier
+                        .diagLayer("clock")
+                        .align(if (clockRight) Alignment.TopEnd else Alignment.TopStart)
+                        .padding(horizontal = metrics.margin)
+                        .padding(top = metrics.clockY),
+                    toSaver = { clockToSaver.value },
+                    saving = vm.screensaverVisible,
+                    away = carrying,
+                )
+            } else if (!clockRight) {
+                CornerClock(
+                    now = now,
+                    modifier = Modifier
+                        .diagLayer("clock")
+                        .align(Alignment.TopStart)
+                        .padding(start = metrics.margin, top = 28.dp),
+                    toSaver = { toSaver.value },
+                    saving = vm.screensaverVisible,
+                )
+            }
         }
 
         homeShot?.let { shot -> Canvas(Modifier.fillMaxSize()) { drawImage(shot) } }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
 
-        // The pill holds only the network and Control Center. The time joins it once the clock
-        // above the top row has scrolled away, so the screen never shows the time twice. The small
-        // clock on the right puts the time just left of the pill.
+        // The pill holds network and Control Center. Time remains in its configured corner while
+        // the app grid scrolls, rather than moving into this row.
         Row(
             Modifier
                 .align(Alignment.TopEnd)
@@ -892,19 +883,13 @@ fun HomeScreen(
                     now = now,
                     modifier = Modifier
                         .diagLayer("clock")
-                        .padding(end = 14.dp)
-                        .graphicsLayer {
-                            alpha = 1f - (scroll.value / collapsePx * 1.6f).coerceIn(0f, 1f)
-                            compositingStrategy = CompositingStrategy.ModulateAlpha
-                        },
+                        .padding(end = 14.dp),
                     toSaver = { toSaver.value },
                     saving = vm.screensaverVisible,
                 )
             }
             StatusPill(
-                now = now,
                 network = vm.network,
-                showTime = if (dragged) pastShelf else inGrid,
                 enabled = gridEnabled && moving == null,
                 focusRequester = pillRequester,
                 modifier = Modifier
