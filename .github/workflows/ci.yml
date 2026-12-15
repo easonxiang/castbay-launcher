@@ -115,10 +115,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # Public-repository CI runs domestic unit tests and all three release variants.
+      # Public-repository CI runs unit tests and release builds for all three store flavors.
       # Keep lint vital analysis excluded until the local lint toolchain issue is fixed.
       - name: Test and build Android release variants
-        run: ./gradlew testDomesticDebugUnitTest assembleDomesticRelease assemblePlayRelease assembleFdroidRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease -x lintVitalAnalyzeFdroidRelease
+        run: ./gradlew testDomesticDebugUnitTest testPlayDebugUnitTest testFdroidDebugUnitTest assembleDomesticRelease assemblePlayRelease assembleFdroidRelease -x lintVitalAnalyzeDomesticRelease -x lintVitalAnalyzePlayRelease -x lintVitalAnalyzeFdroidRelease
 
       - name: Verify F-Droid release excludes proprietary services
         shell: bash

@@ -2,6 +2,7 @@ package app.orchard.tv.apps
 
 import android.content.Context
 import android.graphics.Bitmap
+import app.orchard.tv.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -34,7 +35,7 @@ class IconLibraryTest {
 
     @Test
     fun readsVersionTwoAndOne() {
-        val (index, credits) = IconLibrary.read(v2)!!
+        val (index, credits) = IconLibrary.read(v2, mitOnly = false)!!
         assertEquals(setOf("a.b"), index.keys)
         // A path out of p/ and a choice without an id are dropped.
         assertEquals(listOf("le5inioo", "le5inioo-2", "aerial"), index.getValue("a.b").map { it.id })
@@ -42,17 +43,18 @@ class IconLibraryTest {
         assertEquals("le5inioo", credits.getJSONObject("le5inioo").getString("name"))
 
         // Index v1, as on the site before #706: one picture an app, from no one in particular.
-        val (old, none) = IconLibrary.read("""{"v":1,"icons":{"c.d":"p/c.d-9.jpg"}}""")!!
+        val (old, none) = IconLibrary.read("""{"v":1,"icons":{"c.d":"p/c.d-9.jpg"}}""", mitOnly = false)!!
         assertEquals(listOf("default"), old.getValue("c.d").map { it.id })
         assertEquals("p/c.d-9.jpg", old.getValue("c.d").single().path)
         assertEquals(0, none.length())
 
-        assertNull(IconLibrary.read("not json"))
-        assertNull(IconLibrary.read("""{"v":2}"""))
+        assertNull(IconLibrary.read("not json", mitOnly = false))
+        assertNull(IconLibrary.read("""{"v":2}""", mitOnly = false))
 
         // The apps' names, for the phone page's picker; none in an older index or a broken one.
         val named = IconLibrary.names("""{"v":2,"icons":{},"names":{"a.b":{"zh":"云视听小电视","en":"Bilibili","also":"B站"}}}""")
-        assertEquals("Bilibili", named.getJSONObject("a.b").getString("en"))
+        if (BuildConfig.MIT_ICON_SOURCES_ONLY) assertEquals(0, named.length())
+        else assertEquals("Bilibili", named.getJSONObject("a.b").getString("en"))
         assertEquals(0, IconLibrary.names(v2).length())
         assertEquals(0, IconLibrary.names("not json").length())
         assertEquals(0, IconLibrary.names(null).length())
