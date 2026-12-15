@@ -71,7 +71,7 @@ jobs:
             echo 'files<<EOF'
             echo castbay-launcher.apk
             echo "$versioned"
-            if [ "$GITHUB_REF_NAME" = "v1.1.0" ]; then
+            if [ "$GITHUB_REF_NAME" = "v1.1.0" ] || [ "$GITHUB_REF_NAME" = "v1.1.1" ]; then
               cp "$apk" castbay-tv.apk
               echo castbay-tv.apk
             fi
