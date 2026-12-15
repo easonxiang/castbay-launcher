@@ -21,6 +21,8 @@
     <string name="apple_remote_pairing_hint">iPhone құрылғысында Басқару орталығындағы Apple TV Remote құралын ашып, осы теледидарды таңдаңыз да, экрандағы кодты енгізіңіз.</string>
     <string name="apple_remote_paired">iPhone жұптастырылды. Теледидарды Басқару орталығындағы Apple TV Remote арқылы басқарыңыз.</string>
     <string name="apple_remote_error">Іске қосу мүмкін болмады. Әзірлеуші параметрлерінде ADB жөндеуін қосып, жүйе сұрауын растаңыз да, қайталап көріңіз.</string>
+    <string name="apple_remote_connection_error">Қашықтан басқару қызметі тоқтады. Оны осы жерден қайта іске қосыңыз немесе iPhone жұбын ажыратып, қайта жұптастырыңыз.</string>
+    <string name="apple_remote_restart_service">Қызметті қайта іске қосу</string>
     <string name="apple_remote_enable">Apple қашықтан басқаруын қосу</string>
     <string name="apple_remote_disable">Қашықтан басқаруды өшіру</string>
     <string name="apple_remote_developer_settings">Әзірлеуші параметрлері</string>

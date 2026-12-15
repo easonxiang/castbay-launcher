@@ -106,20 +106,35 @@ fun AppleRemoteCard(
                     BasicText(stringResource(R.string.apple_remote_pairing_hint), style = Type.Caption)
                 }
             }
-            AppleRemoteController.Phase.Error -> BasicText(stringResource(R.string.apple_remote_error), style = Type.Caption.copy(color = Palette.Orange))
+            AppleRemoteController.Phase.Error -> BasicText(
+                stringResource(if (paired) R.string.apple_remote_connection_error else R.string.apple_remote_error),
+                style = Type.Caption.copy(color = Palette.Orange),
+            )
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             val enabled = state.phase != AppleRemoteController.Phase.Off && state.phase != AppleRemoteController.Phase.Error
             RemoteAction(
-                text = stringResource(if (enabled) R.string.apple_remote_disable else R.string.apple_remote_enable),
+                text = stringResource(
+                    when {
+                        enabled -> R.string.apple_remote_disable
+                        paired && state.phase == AppleRemoteController.Phase.Error -> R.string.apple_remote_restart_service
+                        else -> R.string.apple_remote_enable
+                    },
+                ),
                 focusRequester = firstFocusRequester,
                 lastFocusRequester = lastFocusRequester.takeIf { enabled && !paired },
                 leftTarget = leftTarget,
                 boundaryEdges = setOf(AppleRemoteEdge.First, AppleRemoteEdge.Last),
                 onBoundaryFocus = onBoundaryFocus,
                 onBoundaryKey = onBoundaryKey,
-                onClick = { if (enabled) AppleRemoteController.stop(context) else confirmEnable = true },
+                onClick = {
+                    when {
+                        enabled -> AppleRemoteController.stop(context)
+                        paired && state.phase == AppleRemoteController.Phase.Error -> AppleRemoteController.restart(context)
+                        else -> confirmEnable = true
+                    }
+                },
             )
             if (paired) {
                 RemoteAction(

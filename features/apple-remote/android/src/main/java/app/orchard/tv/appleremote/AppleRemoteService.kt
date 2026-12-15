@@ -213,10 +213,12 @@ class AppleRemoteService : Service(), AtvNative.Callback {
                     }
                     .onFailure {
                         DiagLog.i("AppleRemote input injection failed; action=$normalized category=${it.javaClass.simpleName} queueMs=${injectedAt - receivedAt}")
+                        AppleRemoteController.markConnectionError(this)
                     }
             }
         } catch (e: Exception) {
             DiagLog.i("AppleRemote input queue failed; action=$normalized category=${e.javaClass.simpleName}")
+            AppleRemoteController.markConnectionError(this)
         }
     }
 
@@ -321,6 +323,8 @@ class AppleRemoteService : Service(), AtvNative.Callback {
         worker.shutdownNow()
         runCatching { if (AtvNative.nativeIsRunning()) AtvNative.nativeStopServer() }
         closeAdb()
+        AppleRemoteController.markServiceStopped(this)
+        DiagLog.i("AppleRemote service destroyed; paired=${AppleRemoteController.isPaired(this)} enabled=${AppleRemoteController.isEnabled(this)}")
         @Suppress("DEPRECATION")
         stopForeground(true)
         super.onDestroy()
