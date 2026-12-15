@@ -1,8 +1,8 @@
-CastBay Launcher is an Android TV home screen built around casting devices and inputs. Keep streaming boxes, consoles, and live TV alongside your apps, then return to what you watch with one press.
+CastBay Launcher is an Android TV home screen centered on casting devices and inputs. Keep streaming boxes, consoles, and live TV alongside your apps, then return to what you watch with one press.
 
 • Arrange apps and HDMI inputs on Home
-• Manage Home from a phone on the local network
-• Upload your photos and videos for wallpapers and screensavers
-• Choose aerial films, daily pictures, and built-in wallpapers
+• Manage Home from a phone on your local network
+• Use built-in gradient wallpapers or choose photos and videos stored on your device
+• Scan the QR code in LAN Control to upload your own photos and videos for wallpapers or screensavers
 
 iPhone remote control requires Network debugging to be enabled on the TV. For key injection, ADB uses only the TV's local loopback endpoint (127.0.0.1); it does not connect to external ADB devices or upload data.
