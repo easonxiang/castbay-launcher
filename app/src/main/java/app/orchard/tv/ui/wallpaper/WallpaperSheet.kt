@@ -176,6 +176,11 @@ fun WallpaperSheet(
     val sectionFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val sectionFirstFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val sectionLastFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
+    val aboutFirstFocusable = resolveAboutFirstFocusable(
+        selfUpdaterEnabled = BuildConfig.SELF_UPDATER_ENABLED,
+        telemetryEnabled = BuildConfig.TELEMETRY_ENABLED,
+    )
+    val sidebarFirstFocusers = aboutSidebarFirstFocusers(sectionFirstFocusers, aboutFirstFocusable, agreementFocus)
     val licensesFocus = sectionLastFocusers.getValue(SettingsSection.About)
     var pendingSectionEdge by remember { mutableStateOf<SectionEdge?>(null) }
     var boundaryKeyInFlight by remember { mutableStateOf<Key?>(null) }
@@ -360,7 +365,7 @@ fun WallpaperSheet(
                 SettingsSidebar(
                     selected = selectedSection,
                     focusers = sectionFocusers,
-                    firstFocusers = sectionFirstFocusers,
+                    firstFocusers = sidebarFirstFocusers,
                     onFocusChanged = { sidebarHasFocus = it },
                     onSelect = {
                         if (selectedSection != it) {
@@ -603,6 +608,10 @@ fun WallpaperSheet(
                                     options = listOf(true to R.string.privacy_setting_on, false to R.string.privacy_setting_off),
                                     current = collectionEnabled.value,
                                     leftTarget = sectionFocus,
+                                    firstFocusRequester = firstFocus.takeIf { aboutFirstFocusable == AboutFirstFocusable.Telemetry },
+                                    sectionFirst = aboutFirstFocusable == AboutFirstFocusable.Telemetry,
+                                    onBoundaryFocus = markBoundary,
+                                    onBoundaryKey = { event, edges -> handleSectionBoundaryKey(event, edges) },
                                     choose = { enabled ->
                                         if (enabled != collectionEnabled.value) {
                                             collectionEnabled.value = enabled
@@ -679,6 +688,9 @@ fun WallpaperSheet(
                                     Chip(
                                         stringResource(R.string.privacy_user_agreement), on = false,
                                         rowStart = true, leftTarget = sectionFocus, focusRequester = agreementFocus,
+                                        blockUp = aboutFirstFocusable == AboutFirstFocusable.UserAgreement,
+                                        onFocused = { if (aboutFirstFocusable == AboutFirstFocusable.UserAgreement) markBoundary(setOf(SectionEdge.First)) },
+                                        onBoundaryKey = { event -> handleSectionBoundaryKey(event, setOf(SectionEdge.First)) },
                                         onClick = { legalPage = LegalPage.Agreement },
                                     )
                                     Chip(
@@ -872,7 +884,7 @@ private fun LegalDocumentContent(modifier: Modifier, document: LegalDocument, on
     }
 }
 
-private enum class SettingsSection(val title: Int) {
+internal enum class SettingsSection(val title: Int) {
     Wallpaper(R.string.wp_wallpaper),
     Home(R.string.st_home_layout),
     Screensaver(R.string.wp_screensaver),
@@ -883,8 +895,26 @@ private enum class SettingsSection(val title: Int) {
 
 private enum class SectionEdge { First, Last }
 
+internal enum class AboutFirstFocusable { UpdateAction, Telemetry, UserAgreement }
+
+internal fun resolveAboutFirstFocusable(selfUpdaterEnabled: Boolean, telemetryEnabled: Boolean): AboutFirstFocusable = when {
+    selfUpdaterEnabled -> AboutFirstFocusable.UpdateAction
+    telemetryEnabled -> AboutFirstFocusable.Telemetry
+    else -> AboutFirstFocusable.UserAgreement
+}
+
+internal fun aboutSidebarFirstFocusers(
+    firstFocusers: Map<SettingsSection, FocusRequester>,
+    target: AboutFirstFocusable,
+    agreementFocus: FocusRequester,
+): Map<SettingsSection, FocusRequester> = if (target == AboutFirstFocusable.UserAgreement) {
+    firstFocusers + (SettingsSection.About to agreementFocus)
+} else {
+    firstFocusers
+}
+
 @Composable
-private fun SettingsSidebar(
+internal fun SettingsSidebar(
     selected: SettingsSection,
     focusers: Map<SettingsSection, FocusRequester>,
     firstFocusers: Map<SettingsSection, FocusRequester>,
