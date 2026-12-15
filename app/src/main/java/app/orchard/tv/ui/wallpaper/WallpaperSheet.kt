@@ -431,6 +431,7 @@ fun WallpaperSheet(
                                     onBoundaryKey = handleSectionBoundaryKey,
                                 )
                             }
+                            SectionFootnote(R.string.wp_upload_note)
                         }
                         SettingsSection.Home -> Group(leftTarget = sectionFocus) { note ->
                             Choices(
@@ -541,6 +542,7 @@ fun WallpaperSheet(
                                 lastFocusRequester = lastFocus, sectionLast = true, onBoundaryFocus = markBoundary,
                                 onBoundaryKey = handleSectionBoundaryKey,
                             )
+                            SectionFootnote(R.string.ss_upload_note)
                         }
                         SettingsSection.Parental -> Group(stringResource(R.string.st_pin_hint), leftTarget = sectionFocus) { note ->
                             SettingRow(R.string.st_pin, null, note, first = true) { PinChoice(onPin, sectionFocus, firstFocus, markBoundary, handleSectionBoundaryKey) }
@@ -1184,6 +1186,17 @@ private fun WallpaperCard(
 private fun SectionTitle(title: Int) {
     BasicText(stringResource(title), style = Type.Headline, modifier = Modifier.padding(start = 4.dp))
     Spacer(Modifier.height(10.dp))
+}
+
+@Composable
+private fun SectionFootnote(text: Int) {
+    BasicText(
+        stringResource(text),
+        style = Type.Caption.copy(color = Palette.SecondaryLabel),
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
+    )
 }
 
 /**
