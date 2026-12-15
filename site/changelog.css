@@ -1,15 +1,15 @@
 :root {
   color-scheme: dark;
-  --bg: #0b0b12;
-  --surface: rgba(24, 23, 39, .84);
-  --surface-raised: rgba(32, 30, 52, .88);
-  --line: rgba(174, 153, 255, .17);
-  --text: #f5f1ff;
-  --muted: #aaa5bf;
-  --dim: #79748f;
-  --accent: #b59aff;
-  --accent-bright: #d4c5ff;
-  --glow: rgba(127, 85, 255, .18);
+  --bg: #0b0910;
+  --surface: rgba(255, 255, 255, .05);
+  --surface-raised: #15121d;
+  --line: rgba(255, 255, 255, .08);
+  --text: #f2f0f7;
+  --muted: rgba(242, 240, 247, .72);
+  --dim: rgba(242, 240, 247, .5);
+  --accent: #a48bf5;
+  --accent-bright: #c5b3ff;
+  --glow: rgba(164, 139, 245, .25);
   --max: 1020px;
 }
 * { box-sizing: border-box; }

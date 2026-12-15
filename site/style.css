@@ -25,28 +25,6 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 22px; }
 
-/* nav */
-nav {
-  position: sticky; top: 0; z-index: 10; height: 52px;
-  background: rgba(33,22,56,.88); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--line);
-}
-nav .wrap { display: flex; align-items: center; height: 100%; gap: 18px; }
-nav .brand { flex: 0 0 auto; white-space: nowrap; font-weight: 600; font-size: 18px; letter-spacing: -.01em; color: var(--text); display: flex; align-items: center; gap: 9px; }
-nav .brand:hover { text-decoration: none; }
-nav .links { display: flex; flex-wrap: nowrap; gap: clamp(12px, 1.4vw, 18px); margin-left: auto; font-size: 13px; white-space: nowrap; }
-nav .links a { color: var(--muted); }
-nav .links a:hover { color: var(--text); text-decoration: none; }
-.stars { margin-left: .45em; font-variant-numeric: tabular-nums; opacity: .75; }
-/* Phones hide the links, so the GitHub link with its stars moves beside the language switch. */
-nav .gh { display: none; align-items: center; font-size: 14px; color: var(--muted); }
-nav .gh:hover { color: var(--text); text-decoration: none; }
-nav .gh .stars { opacity: 1; }
-nav .lang { flex: 0 0 auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
-nav .lang:hover { color: var(--text); text-decoration: none; }
-nav .cta { flex: 0 0 auto; white-space: nowrap; font-size: 13px; padding: 6px 12px; border-radius: 980px; background: linear-gradient(110deg,var(--accent),var(--accent-2)); color: #211638; font-weight: 700; }
-nav .cta:hover { text-decoration: none; filter: brightness(1.08); }
-
 /* hero */
 .hero { text-align: center; padding: 96px 0 40px; overflow: hidden; position: relative; isolation: isolate; }
 .hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -15%; pointer-events: none; background: radial-gradient(ellipse at 18% 8%,rgba(121,217,247,.18),transparent 42%),radial-gradient(ellipse at 86% 28%,rgba(255,179,107,.16),transparent 40%),linear-gradient(180deg,rgba(53,38,77,.62),transparent 88%); }
@@ -234,11 +212,6 @@ footer a { color: var(--muted); }
 }
 
 @media (max-width: 860px) {
-  nav .links { display: none; }
-  nav .wrap { gap: 18px; }
-  nav .brand { margin-right: auto; }
-  nav .gh { display: flex; }
-  nav .gh, nav .lang, nav .cta { white-space: nowrap; }
   .hero { padding-top: 64px; }
   section { padding: 80px 0; }
   .feature, .feature.flip, .phone-row { grid-template-columns: 1fr; gap: 28px; }
@@ -252,12 +225,6 @@ footer a { color: var(--muted); }
   .compare-legend { margin-top: 18px; }
   .compare .knob { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
 }
-/* The narrowest phones (320 px) fit the stars only without the GitHub mark. */
-@media (max-width: 380px) {
-  nav .wrap { gap: 12px; }
-  nav .gh svg { display: none; }
-  nav .gh .stars { margin-left: 0; }
-}
 @media (max-width: 480px) {
   .tabs .logo.xiaomi, .tabs .logo.android { display: none; }
   .tabs[data-tabs="method"] { display: flex; flex-wrap: wrap; }
@@ -269,7 +236,6 @@ footer a { color: var(--muted); }
 }
 
 /* voices: posts from Weibo, X and Xiaohongshu, one stack of cards per platform */
-nav .links a[aria-current] { color: var(--text); }
 .voices-hero { text-align: center; padding: 96px 0 8px; }
 .voices { padding-top: 56px; overflow-x: clip; }  /* a thrown card must not widen the page */
 .decks { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 48px 40px; }
