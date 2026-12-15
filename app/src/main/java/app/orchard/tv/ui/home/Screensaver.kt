@@ -2,7 +2,6 @@ package app.orchard.tv.ui.home
 
 import android.os.Build
 import android.os.SystemClock
-import app.orchard.tv.BuildConfig
 import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -131,7 +130,7 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
         var videosFailed by remember { mutableStateOf(false) }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when (Wallpapers.screensaver) {
-                ScreensaverMode.Aerial -> if (!BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED || aerialFailed) PhotoSaver(now, skips.steps) else AerialSaver(
+                ScreensaverMode.Aerial -> if (aerialFailed) PhotoSaver(now, skips.steps) else AerialSaver(
                     now, skips.steps, onUnavailable = { aerialFailed = true }, startAt = remember {
                         // A paused wallpaper film still holds the decoder (one 4K decoder, MiTV-MFTR0).
                         LiveFilm.onHome?.letDecoderGo()

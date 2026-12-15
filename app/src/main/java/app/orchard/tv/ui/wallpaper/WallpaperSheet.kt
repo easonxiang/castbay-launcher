@@ -178,7 +178,7 @@ fun WallpaperSheet(
     val sectionLastFocusers = remember { SettingsSection.entries.associateWith { FocusRequester() } }
     val aboutFirstFocusable = resolveAboutFirstFocusable(
         selfUpdaterEnabled = BuildConfig.SELF_UPDATER_ENABLED,
-        telemetryEnabled = BuildConfig.TELEMETRY_ENABLED,
+        telemetryEnabled = true,
     )
     val sidebarFirstFocusers = aboutSidebarFirstFocusers(sectionFirstFocusers, aboutFirstFocusable, agreementFocus)
     val licensesFocus = sectionLastFocusers.getValue(SettingsSection.About)
@@ -487,7 +487,7 @@ fun WallpaperSheet(
                             ) { ScreensaverChoice(onStartScreensaver, sectionFocus, firstFocus, lastFocus, markBoundary, handleSectionBoundaryKey) }
                             // Only the qualities this TV can play; a 1080p-only TV has nothing to choose.
                             val qualities = remember { AerialFormats.supported(context) }
-                            if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED && qualities.size > 1) {
+                            if (qualities.size > 1) {
                                 // The films kept on the TV (AerialSet, AerialStream): how many, how much
                                 // space at most, and how they change. In place of the quality's own note,
                                 // as a note shows two lines at most.
@@ -600,32 +600,30 @@ fun WallpaperSheet(
                                 R.string.cc_about_update, null, note, first = true,
                                 labelText = stringResource(R.string.cc_about_version, Updates.current),
                             ) { }
-                            if (BuildConfig.TELEMETRY_ENABLED) {
-                                val telemetryContext = LocalContext.current.applicationContext
-                                val collectionEnabled = remember { mutableStateOf(Telemetry.isEnabled(telemetryContext)) }
-                                Choices(
-                                    label = R.string.privacy_setting_title,
-                                    hint = stringResource(R.string.privacy_setting_summary),
-                                    note = note,
-                                    options = listOf(true to R.string.privacy_setting_on, false to R.string.privacy_setting_off),
-                                    current = collectionEnabled.value,
-                                    leftTarget = sectionFocus,
-                                    firstFocusRequester = firstFocus.takeIf { aboutFirstFocusable == AboutFirstFocusable.Telemetry },
-                                    sectionFirst = aboutFirstFocusable == AboutFirstFocusable.Telemetry,
-                                    onBoundaryFocus = markBoundary,
-                                    onBoundaryKey = { event, edges -> handleSectionBoundaryKey(event, edges) },
-                                    choose = { enabled ->
-                                        if (enabled != collectionEnabled.value) {
-                                            collectionEnabled.value = enabled
-                                            Telemetry.setEnabled(telemetryContext, enabled)
-                                            if (enabled) scope.launch(Dispatchers.IO) {
-                                                Telemetry.reportAfterConsent(telemetryContext)
-                                                Telemetry.uploadPendingCrash(telemetryContext)
-                                            }
+                            val telemetryContext = LocalContext.current.applicationContext
+                            val collectionEnabled = remember { mutableStateOf(Telemetry.isEnabled(telemetryContext)) }
+                            Choices(
+                                label = R.string.privacy_setting_title,
+                                hint = stringResource(R.string.privacy_setting_summary),
+                                note = note,
+                                options = listOf(true to R.string.privacy_setting_on, false to R.string.privacy_setting_off),
+                                current = collectionEnabled.value,
+                                leftTarget = sectionFocus,
+                                firstFocusRequester = firstFocus.takeIf { aboutFirstFocusable == AboutFirstFocusable.Telemetry },
+                                sectionFirst = aboutFirstFocusable == AboutFirstFocusable.Telemetry,
+                                onBoundaryFocus = markBoundary,
+                                onBoundaryKey = { event, edges -> handleSectionBoundaryKey(event, edges) },
+                                choose = { enabled ->
+                                    if (enabled != collectionEnabled.value) {
+                                        collectionEnabled.value = enabled
+                                        Telemetry.setEnabled(telemetryContext, enabled)
+                                        if (enabled) scope.launch(Dispatchers.IO) {
+                                            Telemetry.reportAfterConsent(telemetryContext)
+                                            Telemetry.uploadPendingCrash(telemetryContext)
                                         }
-                                    },
-                                )
-                            }
+                                    }
+                                },
+                            )
                             var confirmUpload by remember { mutableStateOf(false) }
                             var uploading by remember { mutableStateOf(false) }
                             var uploadedId by remember { mutableStateOf<String?>(null) }
@@ -637,7 +635,7 @@ fun WallpaperSheet(
                                 confirmUpload -> stringResource(R.string.log_upload_consent)
                                 else -> null
                             }
-                            if (BuildConfig.TELEMETRY_ENABLED) SettingRow(R.string.log_upload_title, null, note) {
+                            SettingRow(R.string.log_upload_title, null, note) {
                                 ActionChip(
                                     stringResource(if (uploading) R.string.log_upload_busy else if (confirmUpload) R.string.log_upload_confirm else R.string.log_upload_title),
                                     Glyph.ChevronRight,
@@ -1003,15 +1001,13 @@ private fun WallpaperRows(
     val hasOptionsBelow = downTarget != null
     val list = remember(items, selected, dailyTitle, rotateTitle, videosTitle) {
         buildList {
-            if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) addAll(items.filter { it.kind == WallpaperKind.Live })
+            addAll(items.filter { it.kind == WallpaperKind.Live })
             // Each video on its own, and with two or more one card that plays them in turn (#762).
             val videos = items.filter { it.kind == WallpaperKind.Video && it.id != Wallpapers.VIDEOS }
             if (videos.size > 1 || selected == Wallpapers.VIDEOS) add(Wallpaper(Wallpapers.VIDEOS, WallpaperKind.Video, videosTitle))
             addAll(videos)
-            if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) {
-                if (items.any { it.kind == WallpaperKind.Daily }) add(Wallpaper(Wallpapers.LATEST_DAILY, WallpaperKind.Daily, dailyTitle))
-                addAll(items.filter { it.kind == WallpaperKind.Daily && it.id == selected })
-            }
+            if (items.any { it.kind == WallpaperKind.Daily }) add(Wallpaper(Wallpapers.LATEST_DAILY, WallpaperKind.Daily, dailyTitle))
+            addAll(items.filter { it.kind == WallpaperKind.Daily && it.id == selected })
             val photos = items.filter { it.kind == WallpaperKind.Photo }
             // With two or more, one card takes turns through all of them, one a day (#27).
             if (photos.size > 1) add(Wallpaper(Wallpapers.ROTATE_PHOTOS, WallpaperKind.Photo, rotateTitle))
@@ -1450,7 +1446,7 @@ private fun ScreensaverChoice(
     // Standby only where the guard can put the TV to sleep (issue #1436), or still chosen.
     val sleep = remember { HomeGuardService.canSleep } || Wallpapers.screensaver == ScreensaverMode.Sleep
     val modes = buildList {
-        if (BuildConfig.REMOTE_WALLPAPER_SOURCES_ENABLED) add(ScreensaverMode.Aerial to R.string.ss_aerial)
+        add(ScreensaverMode.Aerial to R.string.ss_aerial)
         addAll(listOf(
         ScreensaverMode.Photos to R.string.ss_photos,
         ScreensaverMode.Clock to R.string.ss_clock,

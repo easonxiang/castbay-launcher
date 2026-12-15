@@ -64,7 +64,7 @@ class AboutSidebarFocusTest {
         val sections = SettingsSection.entries.associateWith { FocusRequester() }
         val first = SettingsSection.entries.associateWith { FocusRequester() }
         val agreement = FocusRequester()
-        val target = resolveAboutFirstFocusable(BuildConfig.SELF_UPDATER_ENABLED, BuildConfig.TELEMETRY_ENABLED)
+        val target = resolveAboutFirstFocusable(BuildConfig.SELF_UPDATER_ENABLED, true)
         val sidebarFirst = aboutSidebarFirstFocusers(first, target, agreement)
         assertSame(
             if (target == AboutFirstFocusable.UserAgreement) agreement else first.getValue(SettingsSection.About),

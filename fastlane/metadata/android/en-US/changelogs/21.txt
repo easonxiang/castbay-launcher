@@ -1,5 +1,5 @@
 CastBay Launcher 1.1.1.
 - Remove the weather feature and related IP geolocation requests.
 - Fix iPhone remote reconnection and key control after service restarts.
-- Fix About page focus navigation to the legal buttons in the F-Droid flavor.
+- Fix About page focus navigation to the legal buttons.
 - Add LAN QR-upload guidance to wallpaper and screensaver settings.

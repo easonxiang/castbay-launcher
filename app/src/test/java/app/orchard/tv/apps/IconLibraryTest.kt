@@ -2,7 +2,6 @@ package app.orchard.tv.apps
 
 import android.content.Context
 import android.graphics.Bitmap
-import app.orchard.tv.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -35,7 +34,7 @@ class IconLibraryTest {
 
     @Test
     fun readsVersionTwoAndOne() {
-        val (index, credits) = IconLibrary.read(v2, mitOnly = false)!!
+        val (index, credits) = IconLibrary.read(v2)!!
         assertEquals(setOf("a.b"), index.keys)
         // A path out of p/ and a choice without an id are dropped.
         assertEquals(listOf("le5inioo", "le5inioo-2", "aerial"), index.getValue("a.b").map { it.id })
@@ -43,41 +42,20 @@ class IconLibraryTest {
         assertEquals("le5inioo", credits.getJSONObject("le5inioo").getString("name"))
 
         // Index v1, as on the site before #706: one picture an app, from no one in particular.
-        val (old, none) = IconLibrary.read("""{"v":1,"icons":{"c.d":"p/c.d-9.jpg"}}""", mitOnly = false)!!
+        val (old, none) = IconLibrary.read("""{"v":1,"icons":{"c.d":"p/c.d-9.jpg"}}""")!!
         assertEquals(listOf("default"), old.getValue("c.d").map { it.id })
         assertEquals("p/c.d-9.jpg", old.getValue("c.d").single().path)
         assertEquals(0, none.length())
 
-        assertNull(IconLibrary.read("not json", mitOnly = false))
-        assertNull(IconLibrary.read("""{"v":2}""", mitOnly = false))
+        assertNull(IconLibrary.read("not json"))
+        assertNull(IconLibrary.read("""{"v":2}"""))
 
         // The apps' names, for the phone page's picker; none in an older index or a broken one.
         val named = IconLibrary.names("""{"v":2,"icons":{},"names":{"a.b":{"zh":"云视听小电视","en":"Bilibili","also":"B站"}}}""")
-        if (BuildConfig.MIT_ICON_SOURCES_ONLY) assertEquals(0, named.length())
-        else assertEquals("Bilibili", named.getJSONObject("a.b").getString("en"))
+        assertEquals("Bilibili", named.getJSONObject("a.b").getString("en"))
         assertEquals(0, IconLibrary.names(v2).length())
         assertEquals(0, IconLibrary.names("not json").length())
         assertEquals(0, IconLibrary.names(null).length())
-    }
-
-    @Test
-    fun fdroidIndexKeepsOnlyMitLicensedSources() {
-        val index = """
-            {"v":2,
-             "icons":{"a.b":"p/a.b-mit.png"},
-             "choices":{"a.b":[
-               {"id":"le5inioo","p":"p/a.b-mit.png","by":"le5inioo"},
-               {"id":"aerial","p":"p/a.b-generated.jpg","by":"aerial"},
-               {"id":"tvos","p":"p/a.b-tvos.png","by":"tvos"},
-               {"id":"dangbei","p":"p/a.b-dangbei.png","by":"dangbei"}]},
-             "credits":{"le5inioo":{"name":"le5inioo"},"aerial":{"name":"CastBay"},
-                       "tvos":{"name":"tvOS app"},"dangbei":{"name":"Dangbei"}}}
-        """.trimIndent()
-
-        val (choices, credits) = IconLibrary.read(index, mitOnly = true)!!
-        assertEquals(listOf("le5inioo", "aerial"), choices.getValue("a.b").map { it.id })
-        assertEquals(setOf("le5inioo", "aerial"), credits.keys().asSequence().toSet())
-        assertNull(IconLibrary.read("""{"v":1,"icons":{"a.b":"p/a.b.png"}}""", mitOnly = true))
     }
 
     @Test
