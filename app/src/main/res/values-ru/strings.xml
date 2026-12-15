@@ -21,6 +21,8 @@
     <string name="apple_remote_pairing_hint">На iPhone откройте в Пункте управления пульт Apple TV Remote, выберите этот телевизор и введите код с экрана.</string>
     <string name="apple_remote_paired">iPhone подключён. Управляйте телевизором через Apple TV Remote в Пункте управления.</string>
     <string name="apple_remote_error">Не удалось запустить. Включите отладку ADB в параметрах разработчика, подтвердите запрос системы и повторите попытку.</string>
+    <string name="apple_remote_connection_error">Служба пульта остановлена. Перезапустите её здесь или удалите сопряжение iPhone и выполните его заново.</string>
+    <string name="apple_remote_restart_service">Перезапустить службу</string>
     <string name="apple_remote_enable">Включить пульт Apple</string>
     <string name="apple_remote_disable">Выключить пульт</string>
     <string name="apple_remote_developer_settings">Параметры разработчика</string>

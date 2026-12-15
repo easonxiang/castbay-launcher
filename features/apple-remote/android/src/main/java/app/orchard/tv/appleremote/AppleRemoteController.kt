@@ -36,6 +36,15 @@ object AppleRemoteController {
             .onFailure { mutableState.value = State(phase = Phase.Error) }
     }
 
+    /** Force a clean receiver and ADB reconnect after the service becomes unavailable. */
+    fun restart(context: Context) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, true).apply()
+        mutableState.value = State(phase = Phase.Connecting, paired = isPaired(context))
+        val intent = Intent(context, AppleRemoteService::class.java).setAction(AppleRemoteService.ACTION_RESTART)
+        runCatching { ContextCompat.startForegroundService(context, intent) }
+            .onFailure { markError(context) }
+    }
+
     fun stop(context: Context) {
         prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
         context.startService(Intent(context, AppleRemoteService::class.java).setAction(AppleRemoteService.ACTION_DISABLE))
@@ -113,6 +122,25 @@ object AppleRemoteController {
 
     internal fun markConnecting(context: Context) {
         mutableState.value = State(phase = Phase.Connecting, paired = isPaired(context))
+    }
+
+    internal fun markServiceStopped(context: Context) {
+        val current = mutableState.value
+        mutableState.value = stateAfterServiceStopped(current, isEnabled(context), isPaired(context))
+    }
+
+    internal fun markConnectionError(context: Context) {
+        mutableState.value = connectionErrorState(isPaired(context))
+    }
+
+    internal fun connectionErrorState(paired: Boolean): State = State(phase = Phase.Error, paired = paired)
+
+    internal fun stateAfterServiceStopped(current: State, enabled: Boolean, paired: Boolean): State {
+        if (current.phase == Phase.Error) return current.copy(paired = paired)
+        if (current.phase == Phase.Ready || current.phase == Phase.Connecting) {
+            return if (enabled || paired) State(phase = Phase.Error, paired = paired) else State(paired = paired)
+        }
+        return current.copy(paired = paired)
     }
 
     internal fun pairingCode(): String = SecureRandom().nextInt(10_000).toString().padStart(4, '0')
