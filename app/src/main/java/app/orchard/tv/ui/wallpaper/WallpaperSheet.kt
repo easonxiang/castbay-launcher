@@ -391,7 +391,14 @@ fun WallpaperSheet(
                     val firstFocus = sectionFirstFocusers.getValue(selectedSection)
                     val lastFocus = sectionLastFocusers.getValue(selectedSection)
                     val markBoundary: (Set<SectionEdge>) -> Unit = { }
-                    SectionTitle(selectedSection.title)
+                    SectionTitle(
+                        selectedSection.title,
+                        when (selectedSection) {
+                            SettingsSection.Wallpaper -> stringResource(R.string.wp_upload_note)
+                            SettingsSection.Screensaver -> stringResource(R.string.ss_upload_note)
+                            else -> null
+                        },
+                    )
                     when (selectedSection) {
                         SettingsSection.Wallpaper -> {
                             val hasWallpaperOptions = Wallpapers.isVideo() || Wallpapers.selectedId == Wallpapers.ROTATE_PHOTOS
@@ -1181,8 +1188,23 @@ private fun WallpaperCard(
 }
 
 @Composable
-private fun SectionTitle(title: Int) {
-    BasicText(stringResource(title), style = Type.Headline, modifier = Modifier.padding(start = 4.dp))
+private fun SectionTitle(title: Int, note: String? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        BasicText(stringResource(title), style = Type.Headline)
+        if (note != null) {
+            BasicText(
+                note,
+                style = Type.Caption.copy(color = Palette.SecondaryLabel),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
     Spacer(Modifier.height(10.dp))
 }
 
