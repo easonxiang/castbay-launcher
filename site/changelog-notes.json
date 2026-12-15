@@ -1,6 +1,23 @@
 {
   "releases": [
     {
+      "v": "1.1.1",
+      "zh": [
+        "映湾桌面 1.1.1。",
+        "移除天气功能及相关 IP 定位请求。",
+        "修复 iPhone 遥控服务重启后的重连与按键控制。",
+        "修复 F-Droid 版关于页焦点无法进入协议按钮的问题。",
+        "壁纸与屏保设置页新增局域网扫码上传说明。"
+      ],
+      "en": [
+        "CastBay Launcher 1.1.1.",
+        "Remove the weather feature and related IP geolocation requests.",
+        "Fix iPhone remote reconnection and key control after service restarts.",
+        "Fix About page focus navigation to the legal buttons in the F-Droid flavor.",
+        "Add LAN QR-upload guidance to wallpaper and screensaver settings."
+      ]
+    },
+    {
       "v": "1.1.0",
       "zh": [
         "映湾桌面首个开源版本。",

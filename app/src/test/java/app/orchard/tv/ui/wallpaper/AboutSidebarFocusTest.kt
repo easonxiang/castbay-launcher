@@ -91,7 +91,7 @@ class AboutSidebarFocusTest {
                     )
                     Spacer(Modifier.width(24.dp))
                     Column(Modifier.fillMaxSize().focusGroup()) {
-                        BasicText("Version 1.1.0", modifier = Modifier.height(58.dp))
+                        BasicText("Version 1.1.1", modifier = Modifier.height(58.dp))
                         val requester = when (target) {
                             AboutFirstFocusable.UpdateAction,
                             AboutFirstFocusable.Telemetry -> first.getValue(SettingsSection.About)
