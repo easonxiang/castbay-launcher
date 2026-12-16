@@ -1,6 +1,19 @@
 {
   "releases": [
     {
+      "v": "1.1.2",
+      "zh": [
+        "映湾桌面 1.1.2。",
+        "桌面焦点支持左右循环移动，行尾进入下一行首项，首尾可循环。",
+        "修复桌面展开后时钟位置跳变，保持时钟在原位。"
+      ],
+      "en": [
+        "CastBay Launcher 1.1.2.",
+        "Home focus wraps horizontally, moving from each row end to the next row start and between the first and last tiles.",
+        "Fix the Home clock shifting when the app grid expands."
+      ]
+    },
+    {
       "v": "1.1.1",
       "zh": [
         "映湾桌面 1.1.1。",
