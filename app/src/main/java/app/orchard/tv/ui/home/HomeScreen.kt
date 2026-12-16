@@ -762,6 +762,7 @@ fun HomeScreen(
                 }
                 apps.forEachIndexed { index, app ->
                     key(app.key) {
+                        val focusTargets = homeGridFocusTargets(index, apps.size, columns)
                         val (x, y) = metrics.slot(index, onTop = !inGrid)
                         val slotPx = with(density) { IntOffset(x.roundToPx(), y.roundToPx()) }
                         val slot = animateIntOffsetAsState(
@@ -811,6 +812,8 @@ fun HomeScreen(
                                     vm.overlay = Overlay.AppMenu(app.key, bounds ?: Rect.Zero)
                                 }
                             },
+                            leftFocusRequester = requester(apps[focusTargets.left].key),
+                            rightFocusRequester = requester(apps[focusTargets.right].key),
                             modifier = Modifier
                                 .diagLayer("tiles")
                                 // Lifted on the shelf with the plate; the clock above stays put.
