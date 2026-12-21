@@ -98,6 +98,9 @@
         <!-- TCL MT9655's picture interface (TvBacklightManager, see Brightness.kt TclPq); optional,
              so TVs without it install as before (#656). -->
         <uses-library android:name="com.tcl.tv.display" android:required="false" />
+        <!-- Amlogic's TvControlManager (DroidlogicTvControl), tried from ADB on Haier tl1 (#1786);
+             optional too. -->
+        <uses-library android:name="droidlogic.tv.software.core" android:required="false" />
 
         <!-- TCL's install verifier lets a Home-category APK through only when it carries this tag
              and is signed like the current default home. Other firmwares ignore it. -->
