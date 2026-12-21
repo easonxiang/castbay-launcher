@@ -84,6 +84,8 @@ import app.orchard.tv.system.BootOpen
 import app.orchard.tv.system.CecSwitch
 import app.orchard.tv.system.DiagLog
 import app.orchard.tv.system.FrameStats
+import app.orchard.tv.system.DroidlogicTvControl
+import app.orchard.tv.system.HisiliconTpvSources
 import app.orchard.tv.wallpaper.AerialFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.system.SystemScreensaver
@@ -283,6 +285,9 @@ class MainActivity : ComponentActivity() {
         val fresh = savedInstanceState == null
         FontWarmup.start(this)
         val uhd = UhdCanvas.scale(this)
+        app.orchard.tv.ui.components.allowHardwareBitmaps =
+            Build.VERSION.SDK_INT >= 26 && Build.FINGERPRINT != "robolectric" &&
+                !DiagLog.softLayer(this) && DiagLog.hardwareBitmaps(this)
         Wallpapers.init(this)
         // A receiver may have started the wallpapers with the app's size; Home's window is the one.
         Wallpapers.fitScreen(this)
@@ -528,6 +533,11 @@ class MainActivity : ComponentActivity() {
             DiagLog.i("$reason: opening ${intent.first}, what the TV starts on")
             BootOpen.noteOpened(this@MainActivity, again)
             openedAppSinceHome = true
+            // An app that is one of the TV's Homes as well, chosen to start on: opened on purpose,
+            // like its tile. China Mobile TBx1-2e (Hi3798MV320, Android 9): 未来电视 tv.icntv.ott is
+            // the system's Home, and the guard took it for the stock launcher and closed it at once
+            // (issue #2023).
+            if (pkg != null && pkg != packageName && isHomeApp(pkg)) HomeGuardService.allowStockLauncher(this@MainActivity)
             open(intent.second)
             if (again && id != null) nudgeVolumeAfterReopen()
         }
@@ -1219,6 +1229,17 @@ class MainActivity : ComponentActivity() {
         try {
             FilmAfterInput.noteOpened(this, app.launchIntent())
             if (app.source != null) allowInputThroughHome(app.launchIntent())
+            // Xiaomi's children's desk is a screen of PatchWall: the guard, which reads the
+            // firmware's running_package_name, took com.mitv.tvhome coming up for a Home press and
+            // brought Aerial back 0.2 s after the tile opened it (MiTV-MFFU0, issue #1918, the
+            // reporter's log; MiTV-MFTR0 the same). Opened on purpose, like PatchWall's own tile.
+            // The visit is for that screen alone: Back out of it uncovers PatchWall's home, which
+            // then goes the way of any stock launcher (issue #2080).
+            if (app.shortcut != null && isHomeApp(app.component.packageName)) {
+                HomeGuardService.allowStockLauncher(this, place = app.component)
+            }
+            if (HisiliconTpvSources.open(this, app.launchIntent())) return
+            if (DroidlogicTvControl.openHaier(this, app.launchIntent())) return
             if (HisenseSources.open(this, app.launchIntent())) return
             startActivity(settingsLaunchIntent(this, app.launchIntent()), options)
         } catch (e: Exception) {
@@ -1333,7 +1354,17 @@ class MainActivity : ComponentActivity() {
      * already name a component, and every firmware without the property, are returned untouched.
      */
     private fun bareOnRewritingFirmware(intent: Intent): Intent {
-        if (!rewritesLauncher || intent.component != null) return intent
+        if (!rewritesLauncher) return intent
+        // A named activity started as MAIN dies the same way: TCL's settings (com.tcl.settings
+        // .ui.MainActivity, Settings' gear and the settings key) came up and ended at once, while
+        // the bare component opened it (75V2, sugarcane / m7221, Android 8, issue #2084, the
+        // reporter's am start A/B). Its other actions (WIFISETTING) were left alone and opened.
+        if (intent.component != null) {
+            if (intent.action != Intent.ACTION_MAIN) return intent
+            return Intent().setComponent(intent.component).setData(intent.data)
+                .apply { intent.extras?.let { putExtras(it) } }
+                .addFlags(intent.flags or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
         val target = runCatching { packageManager.resolveActivity(intent, 0)?.activityInfo }.getOrNull()
             ?: return intent
         return Intent().setComponent(ComponentName(target.packageName, target.name))
