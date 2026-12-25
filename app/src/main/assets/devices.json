@@ -1,5 +1,5 @@
 {
-  "about": "Per-model corrections; see system/DeviceProfile.kt. Entries match on ro.product.model, first match wins. buildMajorBelow: only while the first number of Build.DISPLAY is below it. Inputs are keyed by hardware id (.../HW5 is 5). A TV's own profile (Control Center input check, or ConfigReceiver device_profile) has the same fields and replaces its entry.",
+  "about": "Per-model corrections; see system/DeviceProfile.kt. Entries match on ro.product.model, first match wins. buildMajorBelow: only while the first number of Build.DISPLAY is below it. incrementalAtLeast: only from this Build.VERSION.INCREMENTAL on. Inputs are keyed by hardware id (.../HW5 is 5). A TV's own profile (Control Center input check, or ConfigReceiver device_profile) has the same fields and replaces its entry.",
   "profiles": [
     {
       "models": ["MiTV_NSOP0", "MiTV-NSOP0"],
@@ -95,6 +95,12 @@
       "models": ["KONKA Android TV V810"],
       "note": "Konka (Hi3751V810, Android 8): the slider from 1 to 100 left the panel as it was (#1338, the owner watched the TV; #1327 the same model).",
       "ignoresScreenBrightness": true
+    },
+    {
+      "models": ["tcl_mt5879_cn"],
+      "incrementalAtLeast": 2026100921,
+      "note": "TCL / FFALCON MT5879, Android 11: this firmware does not need Home Guard key filtering to wake from standby (#1839).",
+      "neverFilterKeys": true
     }
   ]
 }
