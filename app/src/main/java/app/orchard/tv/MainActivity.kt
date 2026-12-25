@@ -29,6 +29,7 @@ import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.provider.Settings
@@ -101,6 +102,7 @@ import app.orchard.tv.system.HisenseSources
 import app.orchard.tv.system.KonkaSources
 import app.orchard.tv.system.HomeReopen
 import app.orchard.tv.system.LaunchFallback
+import app.orchard.tv.system.LatePress
 import app.orchard.tv.system.settingsLaunchIntent
 import app.orchard.tv.update.SelfCompile
 import app.orchard.tv.update.Updates
@@ -824,6 +826,8 @@ class MainActivity : ComponentActivity() {
     }
     private var swallowKeyUp = -1
 
+    private val latePress = LatePress(ViewConfiguration.getLongPressTimeout().toLong())
+
     /** Keys whose press reached Aerial and which have not been lifted yet; see dispatchKeyEvent. */
     private val keysDown = HashSet<Int>()
 
@@ -929,6 +933,7 @@ class MainActivity : ComponentActivity() {
             if (event.repeatCount > 0) return true
             dreamWokeKey = -1 // a new press of the same key
         }
+        if (latePress.drops(event.action, event.keyCode, event.repeatCount, event.eventTime, SystemClock.uptimeMillis())) return true
         if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             if (dropVolumeKey(event)) return true
         } else if (event.action == KeyEvent.ACTION_UP) {
