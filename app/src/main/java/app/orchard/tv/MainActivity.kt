@@ -1015,6 +1015,7 @@ class MainActivity : ComponentActivity() {
         // and checked it). Aerial's own starts of this activity all carry ACTION_MAIN.
         val homeByComponent = intent.action == null && intent.component?.packageName == packageName
         if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN || homeByComponent) {
+            DroidlogicTvControl.homeInFront()
             if (broughtBackByRecents(intent)) {
                 DiagLog.i("Home started from the recent apps; it stays as it was left")
                 openedAppSinceHome = false
@@ -1049,6 +1050,7 @@ class MainActivity : ComponentActivity() {
     /** What onStart does once the user is unlocked; also run by a start that was locked before. */
     private fun startWork() {
         DiagLog.i("onStart")
+        DroidlogicTvControl.homeInFront()
         app.orchard.tv.appleremote.AppleRemoteController.ensureStartedFromHome(this)
         SelfCompile.onHomeStarted(this)
         // The phone and computer page, at any time the TV is on (only once unlocked: its token is
