@@ -62,7 +62,7 @@ adb shell am broadcast -a com.weenas.tv.CONFIG -n com.weenas.tv/.guard.ConfigRec
 | `"ignoresPictureBacklight": true` | 电视有 `picture_backlight` 设置但不跟着变（亮度条没反应的小米），改用电视自己的亮度条 |
 | `"ignoresScreenBrightness": true` | 电视没有 `picture_backlight`，系统的 `screen_brightness` 写得进去但画面不变（海信 VIDAA 等），亮度一行改为打开电视自己的图像设置 |
 | `"filterHomeAlways": true` | 固件的主页键会强停前台的 App（每按一次闪一下黑或原桌面，红米投影仪 mt5873 #684）：守护在屏幕亮着时一直拦主页键。代价：按住音量只走一格。只在户主同意这个取舍时加。先 `adb shell "ps -A | grep com.weenas.tv"` 确认按主页键那一刻映湾桌面的进程还活着：进程被固件杀了（酷开 7S72_A4 的 SkyLowMem，#1845），这项没用 |
-| `"neverFilterKeys": true` | 按一次方向键跳好几格、连系统设置的列表也跳（乐视安卓 6，#115）：守护完全不过滤按键。代价：按主页键先闪一下原桌面，有的电视回映湾桌面要等 5 秒。只在户主同意这个取舍时加 |
+| `"neverFilterKeys": true` | 按一次方向键跳好几格、连系统设置的列表也跳（乐视安卓 6，#115）：守护完全不过滤按键。代价：按主页键先闪一下原桌面，有的电视回映湾桌面要等 5 秒。只在户主同意这个取舍时加。TCL `tcl_mt5879_cn` 固件增量版本 2026100921 起已内置（待机后按一次电源键无效，#1839）；该电视若设置了自定义配置，也要带上此项 |
 
 步骤：
 

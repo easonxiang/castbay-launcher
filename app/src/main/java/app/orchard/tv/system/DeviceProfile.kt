@@ -57,6 +57,8 @@ class DeviceProfile(
      * keys moved one (issue #115, the reporter's test with the capability removed). Home then goes
      * to the system: 0.2-0.5 s on that TV with the stock launcher showing for about 1 s, and up to
      * 5 s where Android holds app starts after Home (TCL MT5879). The owner's call, so only by profile.
+     * TCL MT5879 firmware with incremental 2026100921 no longer filters the wake key: keep this
+     * disabled there to avoid requiring a second Power press after standby (#1839).
      */
     val neverFilterKeys: Boolean = false,
 ) {
@@ -64,7 +66,7 @@ class DeviceProfile(
         xiaomiFallbackSourceIds.isEmpty() && !ignoresPictureBacklight && bootStockMs <= 0 &&
         !ignoresScreenBrightness && !filterHomeAlways && !neverFilterKeys
 
-    /** The same fields `devices.json` uses, without the matching ones (models, buildMajorBelow, buildAtLeast). */
+    /** The same fields `devices.json` uses, without the matching ones. */
     fun toJson(): JSONObject = JSONObject().apply {
         if (hiddenHardware.isNotEmpty()) put("hidden", JSONArray(hiddenHardware.sorted()))
         if (labels.isNotEmpty()) put("labels", JSONObject(labels.toSortedMap().mapKeys { it.key.toString() }))
@@ -103,7 +105,7 @@ class DeviceProfile(
         /** This model's entry in devices.json, ignoring the TV's own profile. */
         fun builtIn(context: Context): DeviceProfile? = runCatching {
             val json = context.assets.open("devices.json").bufferedReader().use { it.readText() }
-            match(json, Build.MODEL, buildMajor(), buildMinor())
+            match(json, Build.MODEL, buildMajor(), buildMinor(), Build.VERSION.INCREMENTAL.toLongOrNull() ?: 0L)
         }.getOrNull()
 
         /** The TV's own profile as stored, or null when it uses the built-in one. */
@@ -125,7 +127,13 @@ class DeviceProfile(
         }
 
         /** The first entry of [json] (devices.json) for [model] whose firmware condition holds. */
-        fun match(json: String, model: String, buildMajor: Int, buildMinor: Int = 0): DeviceProfile? {
+        fun match(
+            json: String,
+            model: String,
+            buildMajor: Int,
+            buildMinor: Int = 0,
+            incremental: Long = 0L,
+        ): DeviceProfile? {
             val entries = JSONObject(json).getJSONArray("profiles")
             for (i in 0 until entries.length()) {
                 val entry = entries.getJSONObject(i)
@@ -137,6 +145,7 @@ class DeviceProfile(
                     val (major, minor) = entry.getString("buildAtLeast").split('.').map { it.toInt() } + listOf(0)
                     if (buildMajor < major || buildMajor == major && buildMinor < minor) continue
                 }
+                if (entry.has("incrementalAtLeast") && incremental < entry.getLong("incrementalAtLeast")) continue
                 return parse(entry)
             }
             return null

@@ -52,6 +52,13 @@ class DeviceProfileTest {
         assertEquals("HDMI 1", DeviceProfile.match(json, "MiTV4-ANSM0", 23, 0)!!.labels[7])
     }
 
+    @Test fun incrementalConditionHolds() {
+        val model = "tcl_mt5879_cn"
+        assertNull(DeviceProfile.match(json, model, 0, 0, 2026100920L))
+        assertTrue(DeviceProfile.match(json, model, 0, 0, 2026100921L)!!.neverFilterKeys)
+        assertTrue(DeviceProfile.match(json, model, 0, 0, 2026101000L)!!.neverFilterKeys)
+    }
+
     @Test fun jsonRoundTrips() {
         val p = DeviceProfile(setOf(8, 3), mapOf(6 to "HDMI 1"), mapOf(6 to 23), mapOf(7 to 25), true, bootStockMs = 1500)
         val back = DeviceProfile.parse(JSONObject(p.toJson().toString()))
