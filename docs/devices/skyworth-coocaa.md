@@ -247,3 +247,7 @@ Aerial 是默认桌面、守护绑定，主页键正常；但重启后一分钟�
 
 - 开机先到 HDMI1 上的 IPTV 盒子：盒子开机发 CEC Active Source（0x82），固件 NVRAM 里的开机通道是 HDMI1（`getBootSelectSource=9`，只有 getter，不在 settings、不在 pcfg），冷启动约 12 秒后固件自己切到有信号的 HDMI（`START_HDMISINGAL_CHECK_DELAY=12000`）。关掉 CEC 总开关就不切，但盒子的遥控透传和电源联动一起没了。
 - Aerial 这边正常（默认桌面、守护、按主页键直接回）；守护开机故意不拉走 CEC 切过去的信号源（防止打断用户要看的输入）。「开机也强制回 Aerial」的开关诉求在 #1849，等户主定。
+
+## Coocaa K6 Ultra（8R710_P8F，titanite，Android 13，#2085）：主页键与待机唤醒后守护
+
+报告人实测（2.34）：通过 `sendevent` 发送硬件按键后，在桌面和第三方 App 中按主页键都不再闪出酷开桌面；之前 `adb shell input keyevent 3` 观察到的闪屏是测试方式绕过了无障碍按键过滤。待机唤醒是另一问题：进入 STR 待机时，`com.tianci.system` 的 `SuspendHandler.killAllNormalProcess()` 会强停桌面进程，守护也从无障碍服务列表消失，进程被标为 stopped 后收不到开机广播。报告人将 `persist.service.homepage.pkg` 设为 `app.orchard.tv` 后，待机不再强停、唤醒后守护仍在；但冷启动时固件会依据只读 `/factory` 配置将它改回 `com.coocaa.aigc.home`，因此每次冷启动都要重设。App 无法自行写回该属性，也无法阻止固件强停；冷重启本身正常。此记录来自上游用户报告，未在本项目设备上复测。
