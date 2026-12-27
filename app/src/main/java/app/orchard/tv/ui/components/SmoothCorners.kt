@@ -55,6 +55,15 @@ fun smoothMask(w: Int, h: Int, radius: Float, bottomRadius: Float = radius): Bit
         }.frozenAlpha()
     }
 
+/** An ARGB mask for baked glass plates whose alpha is later applied with PorterDuff DST_IN. */
+internal fun smoothMaskArgb(w: Int, h: Int, radius: Float, bottomRadius: Float = radius): Bitmap =
+    baked(listOf("mask-argb", w, h, radius, bottomRadius)) {
+        createBitmap(w, h).also {
+            val path = smoothRectPath(Rect(0f, 0f, w.toFloat(), h.toFloat()), radius, bottomRadius).asAndroidPath()
+            Canvas(it).drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE })
+        }.frozen()
+    }
+
 /** White in a band [width] wide just inside a [w]×[h] continuous outline, clear elsewhere; made once per size. */
 fun smoothRing(w: Int, h: Int, radius: Float, width: Float): Bitmap =
     baked(listOf("ring-in", w, h, radius, width)) {
