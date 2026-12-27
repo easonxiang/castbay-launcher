@@ -108,7 +108,7 @@ import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.components.frozen
 import app.orchard.tv.ui.components.glassEdge
 import app.orchard.tv.ui.components.rememberFrostSwap
-import app.orchard.tv.ui.components.smoothMask
+import app.orchard.tv.ui.components.smoothMaskArgb
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
 import app.orchard.tv.ui.theme.LocalReducedMotion
@@ -600,7 +600,14 @@ private fun bakePlate(glass: ImageBitmap, screen: Size, plate: Rect, radius: Flo
         Matrix().apply { setScale(screen.width / glass.width, screen.height / glass.height); postTranslate(-plate.left, -plate.top) },
         android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG),
     )
-    canvas.drawBitmap(smoothMask(w, h, radius), 0f, 0f, android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(PorterDuff.Mode.DST_IN) })
+    // The shared ALPHA_8 masks are fine for tinted shapes, but the baked plate is later sampled
+    // as a full image. Keep this DST_IN mask in ARGB_8888 so its corners remain transparent.
+    canvas.drawBitmap(
+        smoothMaskArgb(w, h, radius),
+        0f,
+        0f,
+        android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(PorterDuff.Mode.DST_IN) },
+    )
     if (edge) canvas.drawBitmap(glassEdge(w, h, radius, rim).asAndroidBitmap(), 0f, 0f, null)
     return out.frozen().asImageBitmap()
 }
